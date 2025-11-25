@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prendre rendez-vous | MediCare AI</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #6a1b9a;
+            --primary-light: #9c27b0;
+            --success: #4caf50;
+            --warning: #ff9800;
+            --danger: #f44336;
+            --light: #f8f9fa;
+            --dark: #333;
+            --gray: #777;
+        }
+        body { background: linear-gradient(135deg, #f3e7ff 0%, #e8f5e9 100%); min-height: 100vh; margin: 0; padding: 20px 0; font-family: 'Segoe UI', sans-serif; }
+        .container { max-width: 1100px; margin: 0 auto; padding: 20px; }
+        
+        .page-header {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        .btn-back {
+            background: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 12px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 1rem;
+            color: var(--primary);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            transition: all 0.3s;
+        }
+        .btn-back:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(0,0,0,0.15);
+        }
+        
+        .page-title {
+            color: var(--primary);
+            font-size: 2.2rem;
+            font-weight: 700;
+            margin: 0;
+        }
+        
+        .welcome-message {
+            background: white;
+            padding: 20px 30px;
+            border-radius: 16px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 12px rgba(106, 27, 154, 0.1);
+            border-left: 6px solid var(--primary);
+        }
+        .welcome-message h2 {
+            margin: 0 0 10px 0;
+            color: var(--primary);
+            font-size: 1.5rem;
+        }
+        .welcome-message p {
+            margin: 0;
+            color: var(--gray);
+            font-size: 1.05rem;
+        }
+        
+        .form-card, .appointments-card {
+            background: white;
+            border-radius: 20px;
+            padding: 35px;
+            box-shadow: 0 15px 35px rgba(106, 27, 154, 0.15);
+            margin-bottom: 40px;
+        }
+        
+        .card-title {
+            color: var(--primary);
+            font-size: 1.8rem;
+            margin-bottom: 25px;
+            text-align: center;
+            font-weight: 700;
+        }
+        
+        .form-grid { 
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        @media (max-width: 768px) { 
+            .form-grid { grid-template-columns: 1fr; }
+            .page-title { font-size: 1.8rem; }
+        }
+        
+        .form-group { margin-bottom: 20px; }
+        .form-group.full-width { grid-column: 1 / -1; }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--dark);
+            font-size: 0.95rem;
+        }
+        
+        input, select, textarea {
+            width: 100%;
+            padding: 14px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            font-size: 1rem;
+            transition: all 0.3s;
+            font-family: inherit;
+        }
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(106, 27, 154, 0.1);
+        }
+        input:disabled {
+            background: #f5f5f5;
+            cursor: not-allowed;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            color: white;
+            border: none;
+            padding: 16px 30px;
+            border-radius: 12px;
+            font-size: 1.15rem;
+            cursor: pointer;
+            width: 100%;
+            transition: all 0.3s;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        .btn-primary:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(106, 27, 154, 0.4);
+        }
+        .btn-primary:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .snackbar {
+            position: fixed;
+            bottom: -100px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #333;
+            color: white;
+            padding: 18px 28px;
+            border-radius: 12px;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            z-index: 1000;
+            transition: bottom 0.4s ease;
+            min-width: 320px;
+            font-size: 1rem;
+        }
+        .snackbar.show { bottom: 30px; }
+        .snackbar.error { background: var(--danger); }
+        .snackbar.success { background: var(--success); }
+        .snackbar i { font-size: 1.3rem; }
+
+        .appointments-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+        .appointments-count {
+            color: var(--gray);
+            font-size: 1rem;
+        }
+        
+        .appointment-item {
+            background: #f8f9fa;
+            border-radius: 16px;
+            padding: 25px;
+            margin: 15px 0;
+            border-left: 6px solid #ccc;
+            transition: all 0.3s;
+        }
+        .appointment-item:hover {
+            transform: translateX(5px);
+            box-shadow: 0 6px 16px rgba(0,0,0,0.1);
+        }
+        .appointment-item.upcoming { border-left-color: var(--success); background: #e8f5e9; }
+        .appointment-item.soon { border-left-color: var(--warning); background: #fff3e0; }
+        .appointment-item.urgent { border-left-color: var(--danger); background: #ffebee; animation: pulse 2s infinite; }
+        
+        .appointment-header-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 15px;
+        }
+        .appointment-date {
+            font-weight: bold;
+            font-size: 1.3rem;
+            color: var(--dark);
+        }
+        .appointment-time {
+            color: var(--primary);
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-top: 5px;
+        }
+        
+        .status-badge {
+            padding: 8px 16px;
+            border-radius: 50px;
+            font-size: 0.85rem;
+            font-weight: bold;
+        }
+        .status-upcoming { background: #c8e6c9; color: var(--success); }
+        .status-soon { background: #ffe0b2; color: var(--warning); }
+        .status-urgent { background: #ffcdd2; color: var(--danger); }
+
+        .appointment-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 12px;
+            margin-top: 15px;
+        }
+        .appointment-details p {
+            margin: 0;
+            padding: 8px 0;
+            color: var(--dark);
+            font-size: 0.95rem;
+        }
+        .appointment-details strong {
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        @keyframes pulse {
+            0%, 100% { box-shadow: 0 0 15px rgba(244, 67, 54, 0.3); }
+            50% { box-shadow: 0 0 30px rgba(244, 67, 54, 0.6); }
+        }
+        
+        .no-appointments {
+            text-align: center;
+            color: var(--gray);
+            font-size: 1.2rem;
+            padding: 60px 20px;
+        }
+        .no-appointments i {
+            font-size: 4rem;
+            color: #ddd;
+            margin-bottom: 20px;
+            display: block;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: var(--gray);
+        }
+        .loading i {
+            font-size: 2rem;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+
+<div id="userData" style="display: none;" 
+     data-fullname="{{ user.fullname if user else '' }}"
+     data-email="{{ user.email if user else '' }}">
+</div>
+
+<div class="container">
+    <div class="page-header">
+        <button class="btn-back" onclick="window.location.href='/chat'">
+            <i class="fas fa-arrow-left"></i>
+            Retour au chat
+        </button>
+        <h1 class="page-title">
+            <i class="fas fa-calendar-check"></i>
+            Prendre rendez-vous
+        </h1>
+    </div>
+
+    <div class="welcome-message" id="welcomeMessage">
+        <h2><i class="fas fa-hand-sparkles"></i> Chargement...</h2>
+        <p>Veuillez patienter...</p>
+    </div>
+
+    <div class="form-card">
+        <h2 class="card-title">
+            <i class="fas fa-clipboard-list"></i> Formulaire de réservation
+        </h2>
+        <form id="appointmentForm">
+            <div class="form-grid">
+                <div class="form-group">
+                    <label><i class="fas fa-user"></i> Nom complet *</label>
+                    <input type="text" name="fullname" id="fullnameInput" required placeholder="Chargement...">
+                </div>
+                <div class="form-group">
+                    <label><i class="fas fa-phone"></i> Numéro de téléphone *</label>
+                    <input type="tel" name="phone" required placeholder="Ex: +226 70 12 34 56">
+                </div>
+            </div>
+
+            <div class="form-grid">
+                <div class="form-group">
+                    <label><i class="fas fa-notes-medical"></i> Type de maladie / Motif *</label>
+                    <select name="disease_type" required>
+                        <option value="">Sélectionnez le motif</option>
+                        <option value="Consultation générale">Consultation générale</option>
+                        <option value="Cardiologie">Cardiologie</option>
+                        <option value="Pédiatrie">Pédiatrie</option>
+                        <option value="Gynécologie">Gynécologie</option>
+                        <option value="Dermatologie">Dermatologie</option>
+                        <option value="ORL">ORL</option>
+                        <option value="Ophtalmologie">Ophtalmologie</option>
+                        <option value="Urgence">Urgence</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label><i class="fas fa-hospital"></i> Hôpital à Ouagadougou *</label>
+                    <select name="hospital" required>
+                        <option value="">Choisir l'hôpital</option>
+                        <option value="CHU Yalgado Ouédraogo">CHU Yalgado Ouédraogo</option>
+                        <option value="Hôpital Pédiatrique Charles de Gaulle">Hôpital Pédiatrique Charles de Gaulle</option>
+                        <option value="CHU de Bogodogo">CHU de Bogodogo</option>
+                        <option value="Clinique El Fateh Suka">Clinique El Fateh Suka</option>
+                        <option value="Hôpital Saint Camille (HOSCO)">HOSCO</option>
+                        <option value="Clinique Notre Dame de la Paix">Clinique Notre Dame de la Paix</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-grid">
+                <div class="form-group">
+                    <label><i class="fas fa-user-md"></i> Médecin responsable (facultatif)</label>
+                    <input type="text" name="doctor" placeholder="Dr. Ouédraogo, Dr. Traoré...">
+                </div>
+                <div class="form-group">
+                    <label><i class="fas fa-calendar"></i> Date du rendez-vous *</label>
+                    <input type="date" name="date" id="dateInput" required>
+                </div>
+            </div>
+
+            <div class="form-grid">
+                <div class="form-group">
+                    <label><i class="fas fa-clock"></i> Heure préférée *</label>
+                    <select name="time" required>
+                        <option value="">Choisir une heure</option>
+                        <option>08:00</option><option>09:00</option><option>10:00</option><option>11:00</option>
+                        <option>14:00</option><option>15:00</option><option>16:00</option><option>17:00</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label><i class="fas fa-comment-medical"></i> Message / Symptômes</label>
+                    <textarea name="message" rows="3" placeholder="Décrivez brièvement vos symptômes..."></textarea>
+                </div>
+            </div>
+
+            <button type="submit" class="btn-primary" id="submitBtn">
+                <i class="fas fa-check-circle"></i>
+                Confirmer le rendez-vous
+            </button>
+        </form>
+    </div>
+
+    <div class="appointments-card">
+        <div class="appointments-header">
+            <h2 class="card-title" style="margin: 0;">
+                <i class="fas fa-list"></i> Mes rendez-vous
+            </h2>
+            <span class="appointments-count" id="appointmentsCount">Chargement...</span>
+        </div>
+        <div id="appointmentsList" class="loading">
+            <i class="fas fa-spinner"></i>
+            <p>Chargement de vos rendez-vous...</p>
+        </div>
+    </div>
+</div>
+
+<div class="snackbar" id="snackbar">
+    <i class="fas fa-info-circle"></i>
+    <span id="snackbar-message"></span>
+</div>
+
+<script>
+const userDataEl = document.getElementById('userData');
+const USER_INFO = {
+    fullname: userDataEl ? userDataEl.dataset.fullname : '',
+    email: userDataEl ? userDataEl.dataset.email : ''
+};
+
+console.log('👤 Utilisateur:', USER_INFO);
+
+function getFirstName(fullname) {
+    if (!fullname) return 'Utilisateur';
+    return fullname.trim().split(' ')[0];
+}
+
+function getTitle(fullname) {
+    const firstName = getFirstName(fullname).toLowerCase();
+    const femaleNames = ['marie', 'sarah', 'sophie', 'julie', 'laura', 'emma', 'claire', 
+                         'alice', 'lucie', 'lea', 'fatima', 'aissata', 'aminata', 'awa', 
+                         'mariam', 'fatoumata', 'salimata', 'rokia'];
+    
+    return femaleNames.some(name => firstName.includes(name)) ? 'Madame' : 'Monsieur';
+}
+
+function showSnackbar(message, type = 'info') {
+    const snackbar = document.getElementById('snackbar');
+    const snackbarMessage = document.getElementById('snackbar-message');
+    const icon = snackbar.querySelector('i');
+    
+    snackbarMessage.textContent = message;
+    snackbar.className = `snackbar ${type}`;
+    
+    if (type === 'success') {
+        icon.className = 'fas fa-check-circle';
+    } else if (type === 'error') {
+        icon.className = 'fas fa-exclamation-circle';
+    } else {
+        icon.className = 'fas fa-info-circle';
+    }
+    
+    snackbar.classList.add('show');
+    
+    setTimeout(() => {
+        snackbar.classList.remove('show');
+    }, 5000);
+}
+
+function getUrgencyClass(date, time) {
+    const dateObj = new Date(date + 'T' + time);
+    const now = new Date();
+    const hoursUntil = (dateObj - now) / (1000 * 60 * 60);
+    
+    if (hoursUntil < 0) return 'urgent';
+    if (hoursUntil < 24) return 'urgent';
+    if (hoursUntil < 72) return 'soon';
+    return 'upcoming';
+}
+
+function getUrgencyLabel(date, time) {
+    const dateObj = new Date(date + 'T' + time);
+    const now = new Date();
+    const hoursUntil = (dateObj - now) / (1000 * 60 * 60);
+    
+    if (hoursUntil < 0) return 'Passé';
+    if (hoursUntil < 24) return 'Très proche';
+    if (hoursUntil < 72) return 'Proche';
+    return 'Planifié';
+}
+
+function formatDate(dateStr) {
+    const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+    return new Date(dateStr).toLocaleDateString('fr-FR', options);
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    const title = getTitle(USER_INFO.fullname);
+    const firstName = getFirstName(USER_INFO.fullname);
+    
+    document.getElementById('welcomeMessage').innerHTML = `
+        <h2><i class="fas fa-hand-sparkles"></i> Bonjour ${title} ${firstName} !</h2>
+        <p>Remplissez le formulaire ci-dessous pour prendre rendez-vous avec un professionnel de santé.</p>
+    `;
+    
+    document.getElementById('fullnameInput').value = USER_INFO.fullname;
+    
+    const today = new Date().toISOString().split('T')[0];
+    const dateInput = document.getElementById('dateInput');
+    dateInput.min = today;
+    dateInput.value = today;
+    
+    loadAppointments();
+});
+
+async function loadAppointments() {
+    console.log('🔄 Chargement des rendez-vous...');
+    try {
+        const response = await fetch('/api/appointments', {
+            method: 'GET',
+            credentials: 'include'
+        });
+        
+        console.log('📥 Réponse API:', response.status);
+        const data = await response.json();
+        console.log('📊 Données:', data);
+        
+        const list = document.getElementById('appointmentsList');
+        const countEl = document.getElementById('appointmentsCount');
+        
+        if (!data.success || data.appointments.length === 0) {
+            list.innerHTML = `
+                <div class="no-appointments">
+                    <i class="fas fa-calendar-times"></i>
+                    <p>Aucun rendez-vous enregistré pour le moment.</p>
+                </div>
+            `;
+            countEl.textContent = '0 rendez-vous';
+            return;
+        }
+        
+        countEl.textContent = `${data.count} rendez-vous`;
+        list.innerHTML = '';
+        
+        data.appointments.forEach(appt => {
+            const item = document.createElement('div');
+            const urgencyClass = getUrgencyClass(appt.date, appt.time);
+            const urgencyLabel = getUrgencyLabel(appt.date, appt.time);
+            
+            item.className = `appointment-item ${urgencyClass}`;
+            
+            item.innerHTML = `
+                <div class="appointment-header-row">
+                    <div>
+                        <div class="appointment-date">${formatDate(appt.date)}</div>
+                        <div class="appointment-time"><i class="fas fa-clock"></i> ${appt.time}</div>
+                    </div>
+                    <span class="status-badge status-${urgencyClass}">
+                        ${urgencyLabel}
+                    </span>
+                </div>
+                
+                <div class="appointment-details">
+                    <p><strong><i class="fas fa-hospital"></i> Hôpital:</strong> ${appt.hospital}</p>
+                    <p><strong><i class="fas fa-notes-medical"></i> Motif:</strong> ${appt.disease_type}</p>
+                    <p><strong><i class="fas fa-phone"></i> Téléphone:</strong> ${appt.phone}</p>
+                    ${appt.doctor ? `<p><strong><i class="fas fa-user-md"></i> Médecin:</strong> Dr. ${appt.doctor}</p>` : ''}
+                </div>
+                
+                ${appt.message ? `<p style="margin-top: 12px; color: var(--gray); font-style: italic;"><i class="fas fa-comment"></i> "${appt.message}"</p>` : ''}
+            `;
+            
+            list.appendChild(item);
+        });
+        
+    } catch (error) {
+        console.error(' Erreur chargement RDV:', error);
+        document.getElementById('appointmentsList').innerHTML = `
+            <div class="no-appointments">
+                <i class="fas fa-exclamation-triangle"></i>
+                <p>Erreur de chargement des rendez-vous.</p>
+            </div>
+        `;
+    }
+}
+
+document.getElementById('appointmentForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    
+    console.log('📤 Envoi du formulaire...');
+    
+    const formData = new FormData(e.target);
+    const data = Object.fromEntries(formData);
+    
+    console.log('📋 Données du formulaire:', data);
+    
+    const submitBtn = document.getElementById('submitBtn');
+    submitBtn.disabled = true;
+    submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Envoi en cours...';
+    
+    try {
+        const response = await fetch('/api/appointment', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            credentials: 'include',
+            body: JSON.stringify(data)
+        });
+        
+        console.log('📥 Réponse:', response.status);
+        const result = await response.json();
+        console.log('📊 Résultat:', result);
+        
+        if (result.success) {
+            showSnackbar('✅ Rendez-vous confirmé avec succès !', 'success');
+            e.target.reset();
+            
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('dateInput').value = today;
+            document.getElementById('fullnameInput').value = USER_INFO.fullname;
+            
+            setTimeout(() => {
+                loadAppointments();
+            }, 500);
+        } else {
+            showSnackbar('❌ Erreur : ' + (result.error || 'Inconnu'), 'error');
+        }
+    } catch (error) {
+        console.error('❌ Erreur envoi:', error);
+        showSnackbar('❌ Erreur de connexion au serveur', 'error');
+    } finally {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = '<i class="fas fa-check-circle"></i> Confirmer le rendez-vous';
+    }
+});
+</script>
+
+<script src="{{ url_for('static', filename='js/notification-service.js') }}"></script>
+
+</body>
+</html>

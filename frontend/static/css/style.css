@@ -1,0 +1,796 @@
+/* ===== VARIABLES ===== */
+:root {
+    --primary: #2563eb;
+    --primary-dark: #1e40af;
+    --secondary: #64748b;
+    --success: #10b981;
+    --warning: #f59e0b;
+    --danger: #ef4444;
+    --light: #f8fafc;
+    --dark: #1e293b;
+    --border: #e2e8f0;
+    --shadow: rgba(0, 0, 0, 0.1);
+    --radius: 12px;
+}
+
+/* ===== RESET & BASE ===== */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    color: var(--dark);
+}
+
+.container {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 0 20px;
+}
+
+/* ===== HEADER ===== */
+.header {
+    background: white;
+    box-shadow: 0 2px 10px var(--shadow);
+    padding: 1rem 0;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+.header .container {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--primary);
+}
+
+.logo i {
+    font-size: 2rem;
+}
+
+.logo h1 {
+    font-size: 1.5rem;
+    font-weight: 700;
+}
+
+.nav {
+    display: flex;
+    gap: 10px;
+}
+
+/* ===== BUTTONS ===== */
+.btn-primary, .btn-secondary {
+    padding: 10px 20px;
+    border: none;
+    border-radius: var(--radius);
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.btn-primary {
+    background: var(--primary);
+    color: white;
+}
+
+.btn-primary:hover {
+    background: var(--primary-dark);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+}
+
+.btn-secondary {
+    background: var(--light);
+    color: var(--secondary);
+}
+
+.btn-secondary:hover {
+    background: var(--border);
+}
+
+/* ===== MAIN ===== */
+.main {
+    flex: 1;
+    padding: 2rem 0;
+}
+
+.info-banner {
+    background: #fef3c7;
+    border-left: 4px solid var(--warning);
+    padding: 1rem;
+    border-radius: var(--radius);
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: start;
+    gap: 10px;
+}
+
+.info-banner i {
+    color: var(--warning);
+    font-size: 1.2rem;
+    margin-top: 2px;
+}
+
+.info-banner p {
+    flex: 1;
+    line-height: 1.6;
+}
+
+/* ===== CHAT CONTAINER ===== */
+.chat-container {
+    display: grid;
+    grid-template-columns: 1fr 350px;
+    gap: 20px;
+    height: calc(100vh - 250px);
+}
+
+.chat-box {
+    background: white;
+    border-radius: var(--radius);
+    box-shadow: 0 4px 20px var(--shadow);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.diagnosis-panel {
+    background: white;
+    border-radius: var(--radius);
+    box-shadow: 0 4px 20px var(--shadow);
+    padding: 1.5rem;
+    overflow-y: auto;
+}
+
+.diagnosis-panel h3 {
+    color: var(--primary);
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.diagnosis-content {
+    line-height: 1.8;
+}
+
+.diagnosis-item {
+    padding: 1rem;
+    background: var(--light);
+    border-radius: 8px;
+    margin-bottom: 1rem;
+}
+
+.diagnosis-item h4 {
+    color: var(--primary);
+    margin-bottom: 0.5rem;
+}
+
+.urgency-badge {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    margin-top: 0.5rem;
+}
+
+.urgency-léger {
+    background: #d1fae5;
+    color: var(--success);
+}
+
+.urgency-modéré {
+    background: #fed7aa;
+    color: var(--warning);
+}
+
+.urgency-grave {
+    background: #fee2e2;
+    color: var(--danger);
+}
+
+/* ===== MESSAGES ===== */
+.messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.message {
+    display: flex;
+    gap: 12px;
+    animation: slideIn 0.3s ease;
+}
+
+@keyframes slideIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.message-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.bot-message .message-avatar {
+    background: linear-gradient(135deg, var(--primary), #6366f1);
+    color: white;
+}
+
+.user-message .message-avatar {
+    background: linear-gradient(135deg, #10b981, #059669);
+    color: white;
+}
+
+.message-content {
+    flex: 1;
+    max-width: 70%;
+}
+
+.message-text {
+    background: var(--light);
+    padding: 1rem;
+    border-radius: var(--radius);
+    line-height: 1.6;
+    white-space: pre-wrap;
+}
+
+.bot-message .message-text {
+    background: linear-gradient(135deg, #f0f9ff, #e0f2fe);
+    border: 1px solid #bae6fd;
+}
+
+.user-message {
+    flex-direction: row-reverse;
+}
+
+.user-message .message-content {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+}
+
+.user-message .message-text {
+    background: linear-gradient(135deg, var(--primary), #3b82f6);
+    color: white;
+}
+
+.message-time {
+    font-size: 0.75rem;
+    color: var(--secondary);
+    margin-top: 0.5rem;
+}
+
+/* ===== INPUT AREA ===== */
+.input-area {
+    padding: 1rem;
+    background: var(--light);
+    border-top: 1px solid var(--border);
+}
+
+.input-group {
+    display: flex;
+    gap: 10px;
+}
+
+#messageInput {
+    flex: 1;
+    padding: 12px 16px;
+    border: 2px solid var(--border);
+    border-radius: var(--radius);
+    font-size: 1rem;
+    transition: border-color 0.3s ease;
+}
+
+#messageInput:focus {
+    outline: none;
+    border-color: var(--primary);
+}
+
+#sendBtn {
+    padding: 12px 20px;
+    border-radius: var(--radius);
+}
+
+.quick-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 10px;
+    flex-wrap: wrap;
+}
+
+.quick-btn {
+    padding: 6px 12px;
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.quick-btn:hover {
+    background: var(--primary);
+    color: white;
+    border-color: var(--primary);
+    transform: translateY(-2px);
+}
+
+/* ===== LOADING SPINNER ===== */
+.loading-spinner {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.7);
+    z-index: 1000;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.loading-spinner.active {
+    display: flex;
+}
+
+.spinner {
+    width: 50px;
+    height: 50px;
+    border: 4px solid var(--light);
+    border-top-color: var(--primary);
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+.loading-spinner p {
+    color: white;
+    font-size: 1.2rem;
+}
+
+/* ===== MODAL ===== */
+.modal {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.7);
+    z-index: 1000;
+    align-items: center;
+    justify-content: center;
+}
+
+.modal.active {
+    display: flex;
+}
+
+.modal-content {
+    background: white;
+    border-radius: var(--radius);
+    max-width: 600px;
+    width: 90%;
+    max-height: 80vh;
+    display: flex;
+    flex-direction: column;
+}
+
+.modal-header {
+    padding: 1.5rem;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.modal-header h2 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--primary);
+}
+
+.modal-close {
+    background: none;
+    border: none;
+    font-size: 1.5rem;
+    cursor: pointer;
+    color: var(--secondary);
+}
+
+.modal-body {
+    padding: 1.5rem;
+    overflow-y: auto;
+    line-height: 1.8;
+}
+
+/* ===== FOOTER ===== */
+.footer {
+    background: white;
+    padding: 1rem 0;
+    text-align: center;
+    box-shadow: 0 -2px 10px var(--shadow);
+    margin-top: auto;
+}
+
+.footer p {
+    color: var(--secondary);
+    font-size: 0.9rem;
+}
+
+/* ===== UTILITIES ===== */
+.text-muted {
+    color: var(--secondary);
+}
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 1024px) {
+    .chat-container {
+        grid-template-columns: 1fr;
+        height: auto;
+    }
+    
+    .diagnosis-panel {
+        order: 2;
+    }
+    
+    .chat-box {
+        height: 500px;
+    }
+}
+
+@media (max-width: 768px) {
+    .logo h1 {
+        font-size: 1.2rem;
+    }
+    
+    .nav {
+        gap: 5px;
+    }
+    
+    .btn-secondary span {
+        display: none;
+    }
+}
+
+
+
+
+/* ===== CSS ADDITIONNEL POUR LE GRAND ÉCRAN (RÉPONSES BOT) ===== */
+
+/* Zone d'affichage des réponses du bot dans le grand écran */
+.bot-responses-area {
+    margin-top: 20px;
+}
+
+.bot-responses-area h3 {
+    color: var(--primary, #6366f1);
+    margin-bottom: 15px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 1.2rem;
+}
+
+/* Container des réponses du bot */
+.bot-responses {
+    max-height: 400px;
+    overflow-y: auto;
+    padding: 15px;
+    background: #f9fafb;
+    border-radius: 10px;
+    border: 2px solid #e5e7eb;
+}
+
+/* Chaque message du bot dans le grand écran */
+.bot-message-item {
+    background: white;
+    padding: 15px 20px;
+    border-radius: 12px;
+    margin-bottom: 15px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    border-left: 4px solid var(--primary, #6366f1);
+    animation: slideIn 0.5s ease-out;
+}
+
+.bot-message-item:last-child {
+    margin-bottom: 0;
+}
+
+.bot-message-item p {
+    margin: 0 0 10px 0;
+    line-height: 1.6;
+    color: #374151;
+}
+
+.bot-message-item p:last-child {
+    margin-bottom: 0;
+}
+
+.bot-message-item strong {
+    color: var(--primary, #6366f1);
+}
+
+/* Animation d'apparition */
+@keyframes slideIn {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Scrollbar personnalisée pour le grand écran */
+.bot-responses::-webkit-scrollbar {
+    width: 8px;
+}
+
+.bot-responses::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 10px;
+}
+
+.bot-responses::-webkit-scrollbar-thumb {
+    background: var(--primary, #6366f1);
+    border-radius: 10px;
+}
+
+.bot-responses::-webkit-scrollbar-thumb:hover {
+    background: #4f46e5;
+}
+
+/* Séparateur entre diagnostic et réponses */
+hr {
+    margin: 20px 0;
+    border: none;
+    border-top: 2px solid #e5e7eb;
+}
+
+/* Responsive - sur mobile, grand écran en premier */
+@media (max-width: 768px) {
+    .chat-container {
+        grid-template-columns: 1fr;
+    }
+    
+    .diagnosis-panel {
+        order: 1; /* Grand écran en haut sur mobile */
+    }
+    
+    .chat-box {
+        order: 2; /* Petit écran en bas sur mobile */
+    }
+    
+    .bot-responses {
+        max-height: 300px;
+    }
+
+
+
+
+    /* ==================== NOTIFICATIONS DE RAPPEL ==================== */
+
+.medical-notification {
+    position: fixed;
+    bottom: -400px;
+    right: 30px;
+    width: 380px;
+    background: white;
+    border-radius: 16px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+    z-index: 10000;
+    transition: all 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+    overflow: hidden;
+}
+
+.medical-notification.show {
+    bottom: 30px;
+}
+
+.medical-notification.critical {
+    border-left: 6px solid #dc3545;
+    animation: pulse-critical 2s infinite;
+}
+
+.medical-notification.high {
+    border-left: 6px solid #ffc107;
+}
+
+.medical-notification.medium {
+    border-left: 6px solid #fd7e14;
+}
+
+@keyframes pulse-critical {
+    0%, 100% {
+        box-shadow: 0 10px 40px rgba(220, 53, 69, 0.4);
+    }
+    50% {
+        box-shadow: 0 10px 60px rgba(220, 53, 69, 0.8);
+    }
+}
+
+.notification-header {
+    display: flex;
+    align-items: center;
+    padding: 15px 20px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+}
+
+.notification-icon {
+    font-size: 1.5rem;
+    margin-right: 12px;
+}
+
+.notification-title {
+    flex: 1;
+    font-weight: 700;
+    font-size: 1.1rem;
+}
+
+.notification-close {
+    background: rgba(255, 255, 255, 0.2);
+    border: none;
+    color: white;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 1.2rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s;
+}
+
+.notification-close:hover {
+    background: rgba(255, 255, 255, 0.3);
+    transform: rotate(90deg);
+}
+
+.notification-body {
+    padding: 20px;
+}
+
+.notification-message {
+    font-size: 1.1rem;
+    font-weight: 600;
+    margin-bottom: 15px;
+    color: #333;
+}
+
+.notification-details {
+    background: #f8f9fa;
+    padding: 12px;
+    border-radius: 8px;
+    font-size: 0.9rem;
+}
+
+.notification-details p {
+    margin: 6px 0;
+    color: #555;
+}
+
+.notification-footer {
+    display: flex;
+    gap: 10px;
+    padding: 0 20px 20px 20px;
+}
+
+.notification-btn {
+    flex: 1;
+    padding: 12px;
+    border: none;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s;
+    font-size: 0.95rem;
+}
+
+.notification-btn.primary {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+}
+
+.notification-btn.primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+}
+
+.notification-btn.secondary {
+    background: #e9ecef;
+    color: #333;
+}
+
+.notification-btn.secondary:hover {
+    background: #dee2e6;
+}
+
+/* Mobile responsive */
+@media (max-width: 480px) {
+    .medical-notification {
+        width: calc(100% - 40px);
+        right: 20px;
+        left: 20px;
+    }
+    
+    .medical-notification.show {
+        bottom: 20px;
+    }
+}
+}
+
+
+/* Bouton Déconnexion – style premium MediCare AI */
+.logout-btn {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 20px;
+    margin: 8px 12px;
+    border-radius: 12px;
+    font-weight: 600;
+    color: white !important;
+    background: linear-gradient(135deg, #6a1b9a, #9c27b0);
+    box-shadow: 0 4px 15px rgba(106, 27, 154, 0.3);
+    transition: all 0.3s ease;
+    border: none;
+    text-decoration: none;
+}
+
+.logout-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(106, 27, 154, 0.4);
+    background: linear-gradient(135deg, #5a189a, #8e24aa);
+}
+
+.logout-btn i {
+    font-size: 1.1rem;
+    color: white;
+}
+
+.logout-btn span {
+    font-size: 0.95rem;
+    letter-spacing: 0.5px;
+}

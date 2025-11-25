@@ -1,0 +1,18 @@
+{
+  "features": [
+    "age",
+    "age_carre",
+    "age_norm",
+    "gravite_code",
+    "source_code"
+  ],
+  "n_classes": 1,
+  "model_accuracies": {
+    "Random Forest": 1.0,
+    "Logistic Regression": 0.0,
+    "Naive Bayes": 1.0
+  },
+  "best_model": "random_forest.pkl",
+  "balanced": true,
+  "n_samples": 39931
+}

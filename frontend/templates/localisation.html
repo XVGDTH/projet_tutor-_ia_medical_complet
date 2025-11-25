@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Localisation des Hôpitaux | MediCare AI</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Leaflet CSS (gratuit, sans clé) -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+    <style>
+        :root {
+            --primary: #6a1b9a;
+            --primary-light: #9c27b0;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --gray: #6b7280;
+        }
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #f3e8ff 0%, #e0f2fe 100%);
+            margin: 0; padding: 0; color: #333;
+        }
+        .container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+
+        .header {
+            text-align: center;
+            padding: 60px 20px 40px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            color: white;
+            border-radius: 0 0 30px 30px;
+        }
+        .header h1 { font-size: 3rem; margin-bottom: 15px; }
+        .header p { font-size: 1.3rem; opacity: 0.9; }
+
+        .location-status {
+            text-align: center;
+            padding: 30px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            margin: 30px auto;
+            max-width: 800px;
+        }
+        #userLocation { font-weight: bold; color: var(--primary); }
+
+        .hospitals-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 25px;
+            margin: 40px 0;
+        }
+        .hospital-card {
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(106, 27, 154, 0.15);
+            transition: all 0.3s;
+        }
+        .hospital-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(106, 27, 154, 0.2);
+        }
+        .hospital-header {
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+        .hospital-header i { font-size: 2.5rem; margin-bottom: 10px; }
+        .hospital-header h3 { margin: 10px 0 5px; font-size: 1.4rem; }
+        .hospital-body { padding: 20px; }
+        .hospital-info { margin: 12px 0; font-size: 1rem; }
+        .distance {
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: var(--primary);
+            background: #f3e8ff;
+            padding: 10px;
+            border-radius: 12px;
+            text-align: center;
+            margin: 15px 0;
+        }
+        .btn-directions {
+            display: block;
+            width: 100%;
+            padding: 14px;
+            background: var(--success);
+            color: white;
+            text-align: center;
+            border-radius: 12px;
+            text-decoration: none;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+        .btn-directions:hover {
+            background: #059669;
+            transform: translateY(-2px);
+        }
+
+        .map-container {
+            margin: 50px 0;
+            height: 500px;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.2);
+        }
+        #map { width: 100%; height: 100%; }
+
+        .loading {
+            text-align: center;
+            padding: 50px;
+            font-size: 1.3rem;
+            color: var(--gray);
+        }
+        @media (max-width: 768px) {
+            .hospitals-grid { grid-template-columns: 1fr; }
+            .header h1 { font-size: 2.2rem; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <h1>Hôpitaux & Cliniques à Ouagadougou</h1>
+        <p>Trouvez l'établissement le plus proche en temps réel</p>
+    </div>
+
+    <div class="location-status">
+        <p>
+            <i class="fas fa-location-arrow"></i> 
+            Votre position : <span id="userLocation">Détection en cours...</span>
+        </p>
+    </div>
+
+    <div id="hospitalsList" class="hospitals-grid">
+        <div class="loading">
+            <i class="fas fa-spinner fa-spin" style="font-size: 3rem; color: var(--primary);"></i>
+            <p>Chargement des établissements...</p>
+        </div>
+    </div>
+
+    <div class="map-container">
+        <div id="map"></div>
+    </div>
+</div>
+
+<!-- Leaflet JS (gratuit, sans clé) -->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script>
+// Liste des hôpitaux de Ouagadougou (coordonnées précises)
+const hospitals = [
+    { name: "CHU Yalgado Ouédraogo", lat: 12.3735, lng: -1.5089, address: "Avenue Charles de Gaulle, Ouagadougou" },
+    { name: "Hôpital Pédiatrique Charles de Gaulle", lat: 12.3718, lng: -1.5201, address: "Secteur 15, Ouaga 2000" },
+    { name: "CHU de Bogodogo", lat: 12.3342, lng: -1.5103, address: "Bogodogo, Ouagadougou" },
+    { name: "Clinique El Fateh Suka", lat: 12.3598, lng: -1.5342, address: "1200 Logements, Ouagadougou" },
+    { name: "HOSCO (Hôpital Saint Camille)", lat: 12.3621, lng: -1.4923, address: "Route de Pô, Ouagadougou" },
+    { name: "Clinique Notre Dame de la Paix", lat: 12.3705, lng: -1.5123, address: "Koulouba, Ouagadougou" },
+    { name: "Hôpital de Tengandogo", lat: 12.3421, lng: -1.4889, address: "Tengandogo, Ouagadougou" },
+    { name: "Polyclinique Internationale", lat: 12.3645, lng: -1.5287, address: "Ouaga 2000, Ouagadougou" },
+    { name: "Clinique de l'Amitié", lat: 12.3680, lng: -1.5050, address: "Nagrin, Ouagadougou" },
+    { name: "Centre Hospitalier Universitaire de Ouahigouya (proche)", lat: 13.5667, lng: -2.3500, address: "Ouahigouya (à 200km)" }
+];
+
+let userPosition = null;
+let map, userMarker;
+
+function initMap() {
+    map = L.map('map').setView([12.3714, -1.5197], 12); // Centre d'Ouagadougou
+
+    // Ajouter la couche OpenStreetMap (gratuite)
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+    }).addTo(map);
+
+    // Marqueurs pour les hôpitaux
+    hospitals.forEach(h => {
+        L.marker([h.lat, h.lng])
+            .addTo(map)
+            .bindPopup(`<b>${h.name}</b><br>${h.address}`)
+            .openPopup();
+    });
+}
+
+// Géolocalisation (fonctionne sans API)
+if (navigator.geolocation) {
+    navigator.geolocation.getCurrentPosition(
+        position => {
+            userPosition = {
+                lat: position.coords.latitude,
+                lng: position.coords.longitude
+            };
+
+            document.getElementById("userLocation").innerHTML = 
+                `Position détectée ! (Précision: ±${Math.round(position.coords.accuracy)}m)`;
+
+            // Marqueur utilisateur
+            userMarker = L.marker([userPosition.lat, userPosition.lng]).addTo(map)
+                .bindPopup("Vous êtes ici").openPopup();
+
+            map.setView(userPosition, 12);
+            displayHospitals();
+        },
+        error => {
+            console.log("Géolocalisation refusée");
+            document.getElementById("userLocation").innerHTML = "Géolocalisation indisponible. Utilisez la carte pour zoomer.";
+            displayHospitals(); // Affiche quand même les hôpitaux
+        },
+        { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 }
+    );
+} else {
+    document.getElementById("userLocation").textContent = "Géolocalisation non supportée par ce navigateur.";
+    displayHospitals();
+}
+
+// Calcul de distance (formule Haversine, sans API)
+function calculateDistance(lat1, lon1, lat2, lon2) {
+    const R = 6371; // Rayon Terre en km
+    const dLat = (lat2 - lat1) * Math.PI / 180;
+    const dLon = (lon2 - lon1) * Math.PI / 180;
+    const a = Math.sin(dLat/2) * Math.sin(dLat/2) +
+              Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+              Math.sin(dLon/2) * Math.sin(dLon/2);
+    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    const distance = R * c;
+    const timeMin = Math.round(distance * 12); // Estimation 12 min par km (moyenne ville)
+    return { distance: distance.toFixed(1), time: timeMin };
+}
+
+function displayHospitals() {
+    const list = document.getElementById("hospitalsList");
+    list.innerHTML = "";
+
+    let sortedHospitals = hospitals;
+    if (userPosition) {
+        sortedHospitals = hospitals.map(h => ({
+            ...h,
+            distInfo: calculateDistance(userPosition.lat, userPosition.lng, h.lat, h.lng)
+        })).sort((a, b) => a.distInfo.distance - b.distInfo.distance);
+    }
+
+    sortedHospitals.forEach(h => {
+        const distance = h.distInfo 
+            ? `${h.distInfo.distance} km • ~${h.distInfo.time} min` 
+            : "Distance inconnue (activez la géolocalisation)";
+
+        const card = document.createElement("div");
+        card.className = "hospital-card";
+        card.innerHTML = `
+            <div class="hospital-header">
+                <i class="fas fa-hospital"></i>
+                <h3>${h.name}</h3>
+            </div>
+            <div class="hospital-body">
+                <div class="hospital-info">
+                    <i class="fas fa-map-marker-alt"></i> ${h.address}
+                </div>
+                <div class="distance">
+                    <i class="fas fa-route"></i> ${distance}
+                </div>
+                <a href="https://www.openstreetmap.org/directions?engine=fossgis_osrm_car&route=${userPosition ? userPosition.lat + '%2C' + userPosition.lng + ';' : ''}${h.lat}%2C${h.lng}#map=14/${h.lat}/${h.lng}" 
+                   target="_blank" class="btn-directions">
+                    <i class="fas fa-directions"></i> Y aller (OpenStreetMap)
+                </a>
+            </div>
+        `;
+        list.appendChild(card);
+    });
+}
+
+// Initialiser la carte une fois le DOM chargé
+document.addEventListener('DOMContentLoaded', initMap);
+
+
+</script>
+<script src="{{ url_for('static', filename='js/notification-service.js') }}"></script>
+
+</body>
+</html>

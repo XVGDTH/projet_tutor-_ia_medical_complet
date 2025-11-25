@@ -1,0 +1,22 @@
+# MediCare AI - Dépendances Python
+
+# Framework Web
+Flask==3.0.0
+Flask-CORS==4.0.0
+
+# Base de données
+pymongo==4.6.1
+dnspython==2.4.2  # Pour MongoDB Atlas
+
+# Authentification
+bcrypt==4.1.2
+python-dotenv==1.0.0
+
+# Utilitaires
+email-validator==2.1.0
+python-dateutil==2.8.2
+
+# IA et NLP (optionnel - selon vos besoins)
+# openai==1.3.0
+# anthropic==0.8.0
+# langchain==0.1.0

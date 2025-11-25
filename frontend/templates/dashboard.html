@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard | MediCare AI</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        :root {
+            --primary: #6a1b9a;
+            --primary-light: #9c27b0;
+            --success: #4caf50;
+            --warning: #ff9800;
+            --danger: #f44336;
+            --info: #2196f3;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #f3e7ff 0%, #e8f5e9 100%);
+            min-height: 100vh;
+        }
+        .dashboard-header {
+            background: white;
+            padding: 20px 40px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .dashboard-title h1 { color: var(--primary); font-size: 1.8rem; font-weight: 700; }
+        .dashboard-title i { font-size: 2rem; color: var(--primary); }
+        .header-actions { display: flex; gap: 15px; }
+        .btn {
+            padding: 10px 20px; border-radius: 8px; border: none; cursor: pointer;
+            font-weight: 600; transition: all 0.3s; display: flex; align-items: center; gap: 8px;
+            text-decoration: none;
+        }
+        .btn-primary { background: linear-gradient(135deg, var(--primary), var(--primary-light)); color: white; }
+        .btn-secondary { background: white; color: var(--primary); border: 2px solid var(--primary); }
+        .dashboard-container { max-width: 1400px; margin: 30px auto; padding: 0 30px; }
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 25px; margin-bottom: 40px; }
+        .stat-card { background: white; padding: 25px; border-radius: 16px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); position: relative; overflow: hidden; }
+        .stat-card:hover { transform: translateY(-5px); box-shadow: 0 8px 25px rgba(0,0,0,0.15); }
+        .stat-card::before { content: ''; position: absolute; top: 0; left: 0; width: 5px; height: 100%; }
+        .stat-card.success::before { background: var(--success); }
+        .stat-card.info::before { background: var(--info); }
+        .stat-card.warning::before { background: var(--warning); }
+        .stat-card.danger::before { background: var(--danger); }
+        .stat-icon { font-size: 2.5rem; margin-bottom: 15px; opacity: 0.8; }
+        .stat-card.success .stat-icon { color: var(--success); }
+        .stat-card.info .stat-icon { color: var(--info); }
+        .stat-card.warning .stat-icon { color: var(--warning); }
+        .stat-card.danger .stat-icon { color: var(--danger); }
+        .stat-value { font-size: 2.5rem; font-weight: 700; color: #333; margin-bottom: 5px; }
+        .stat-label { color: #666; font-size: 1rem; font-weight: 600; }
+        .charts-section { display: grid; grid-template-columns: 2fr 1fr; gap: 30px; margin-bottom: 40px; }
+        .chart-card { background: white; padding: 30px; border-radius: 16px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+        .chart-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; }
+        .chart-title { font-size: 1.4rem; font-weight: 700; color: var(--primary); }
+        .period-selector { display: flex; gap: 10px; background: #f0f0f0; padding: 5px; border-radius: 8px; }
+        .period-btn { padding: 8px 16px; border: none; background: transparent; cursor: pointer; border-radius: 6px; font-weight: 600; color: #666; }
+        .period-btn.active { background: var(--primary); color: white; }
+        .users-section { margin-bottom: 40px; }
+        .section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .section-title { font-size: 1.6rem; font-weight: 700; color: var(--primary); }
+        .search-input { padding: 10px 15px; border: 2px solid #e0e0e0; border-radius: 8px; width: 300px; font-size: 1rem; }
+        .users-table-container { background: white; border-radius: 16px; padding: 20px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; }
+        thead { background: linear-gradient(135deg, var(--primary), var(--primary-light)); color: white; }
+        th, td { padding: 15px; text-align: left; }
+        tbody tr { border-bottom: 1px solid #f0f0f0; transition: all 0.3s; }
+        tbody tr:hover { background: #f8f9fa; }
+        .loading { text-align: center; padding: 40px; color: #777; }
+        .loading i { font-size: 2rem; animation: spin 1s linear infinite; }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+        .no-data { text-align: center; padding: 40px; color: #999; font-style: italic; }
+        @media (max-width: 1200px) { .charts-section { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+
+<header class="dashboard-header">
+    <div class="dashboard-title">
+        <i class="fas fa-chart-line"></i>
+        <h1>Dashboard MediCare AI</h1>
+    </div>
+    <div class="header-actions">
+        <a href="/chat" class="btn btn-secondary"><i class="fas fa-comments"></i> Chat</a>
+        <a href="/rendezvous" class="btn btn-secondary"><i class="fas fa-calendar"></i> Rendez-vous</a>
+        <a href="/logout" class="btn btn-primary"><i class="fas fa-sign-out-alt"></i> Déconnexion</a>
+    </div>
+</header>
+
+<div class="dashboard-container">
+    
+    <!-- Cartes de stats -->
+    <div class="stats-grid">
+        <div class="stat-card success">
+            <div class="stat-icon"><i class="fas fa-users"></i></div>
+            <div class="stat-value" id="total-users">-</div>
+            <div class="stat-label">Utilisateurs</div>
+        </div>
+        <div class="stat-card info">
+            <div class="stat-icon"><i class="fas fa-comments"></i></div>
+            <div class="stat-value" id="total-conversations">-</div>
+            <div class="stat-label">Conversations</div>
+        </div>
+        <div class="stat-card warning">
+            <div class="stat-icon"><i class="fas fa-envelope"></i></div>
+            <div class="stat-value" id="total-messages">-</div>
+            <div class="stat-label">Messages</div>
+        </div>
+        <div class="stat-card danger">
+            <div class="stat-icon"><i class="fas fa-calendar-check"></i></div>
+            <div class="stat-value" id="total-rdv">-</div>
+            <div class="stat-label">Rendez-vous</div>
+        </div>
+    </div>
+    
+    <!-- Graphiques -->
+    <div class="charts-section">
+        <div class="chart-card">
+            <div class="chart-header">
+                <h3 class="chart-title">Messages par période</h3>
+                <div class="period-selector">
+                    <button class="period-btn active" data-type="messages" data-period="day">Jour</button>
+                    <button class="period-btn" data-type="messages" data-period="week">Semaine</button>
+                    <button class="period-btn" data-type="messages" data-period="month">Mois</button>
+                </div>
+            </div>
+            <canvas id="messagesChart"></canvas>
+        </div>
+        
+        <div class="chart-card">
+            <div class="chart-header">
+                <h3 class="chart-title">RDV par période</h3>
+                <div class="period-selector">
+                    <button class="period-btn active" data-type="appointments" data-period="day">Jour</button>
+                    <button class="period-btn" data-type="appointments" data-period="week">Semaine</button>
+                    <button class="period-btn" data-type="appointments" data-period="month">Mois</button>
+                </div>
+            </div>
+            <canvas id="appointmentsChart"></canvas>
+        </div>
+    </div>
+    
+    <!-- Tableau utilisateurs -->
+    <div class="users-section">
+        <div class="section-header">
+            <h2 class="section-title"><i class="fas fa-users"></i> Statistiques par utilisateur</h2>
+            <input type="text" class="search-input" id="searchUsers" placeholder="Rechercher un utilisateur..." onkeyup="filterUsers()">
+        </div>
+        
+        <div class="users-table-container">
+            <table id="usersTable">
+                <thead>
+                    <tr>
+                        <th>Nom</th>
+                        <th>Email</th>
+                        <th>Messages</th>
+                        <th>Sessions</th>
+                        <th>Rendez-vous</th>
+                        <th>Dernière connexion</th>
+                        <th>Inscrit le</th>
+                    </tr>
+                </thead>
+                <tbody id="usersTableBody">
+                    <tr><td colspan="7" class="loading"><i class="fas fa-spinner"></i> Chargement...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+    let users = [];
+    let messagesChart = null;
+    let appointmentsChart = null;
+
+    // === Mise à jour des cartes (blindée) ===
+    function updateStatsCards() {
+        const totalUsers = users.length;
+        const totalConversations = users.reduce((acc, u) => acc + (parseInt(u.session_count) || 0), 0);
+        const totalMessages = users.reduce((acc, u) => acc + (parseInt(u.message_count) || 0), 0);
+        const totalRdv = users.reduce((acc, u) => acc + (parseInt(u.appointment_count) || 0), 0);
+
+        document.getElementById('total-users').textContent = totalUsers;
+        document.getElementById('total-conversations').textContent = totalConversations;
+        document.getElementById('total-messages').textContent = totalMessages;
+        document.getElementById('total-rdv').textContent = totalRdv;
+    }
+
+    // === Chargement des utilisateurs ===
+    async function loadUsers() {
+        try {
+            const res = await fetch('/api/dashboard/users', { credentials: 'include' });
+            if (!res.ok) throw new Error('Erreur users');
+            const data = await res.json();
+            if (data.success && data.users) {
+                users = data.users;
+                updateUsersTable(users);
+                updateStatsCards();
+            }
+        } catch (err) {
+            console.error("Erreur chargement users :", err);
+            users = [];
+            document.getElementById('usersTableBody').innerHTML = '<tr><td colspan="7" style="color:#f44336">Erreur de chargement des utilisateurs</td></tr>';
+        }
+    }
+
+    // === Tableau utilisateurs ===
+    function updateUsersTable(userList) {
+        const tbody = document.getElementById('usersTableBody');
+        if (!userList || userList.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="7" class="no-data">Aucun utilisateur trouvé</td></tr>';
+            return;
+        }
+        tbody.innerHTML = userList.map(u => `
+            <tr>
+                <td>${u.fullname || 'Inconnu'}</td>
+                <td>${u.email || 'N/A'}</td>
+                <td>${u.message_count || 0}</td>
+                <td>${u.session_count || 0}</td>
+                <td>${u.appointment_count || 0}</td>
+                <td>${u.last_login ? new Date(u.last_login).toLocaleString('fr-FR') : 'Jamais'}</td>
+                <td>${u.created_at ? new Date(u.created_at).toLocaleDateString('fr-FR') : 'N/A'}</td>
+            </tr>
+        `).join('');
+    }
+
+    function filterUsers() {
+        const term = document.getElementById('searchUsers').value.toLowerCase();
+        const filtered = users.filter(u => 
+            (u.fullname && u.fullname.toLowerCase().includes(term)) ||
+            (u.email && u.email.toLowerCase().includes(term))
+        );
+        updateUsersTable(filtered);
+    }
+
+    // === Graphiques Messages ===
+    async function loadMessagesData(period = 'day') {
+        try {
+            const res = await fetch(`/api/dashboard/stats/messages?period=${period}`, { credentials: 'include' });
+            if (!res.ok) throw new Error('Messages API down');
+            const data = await res.json();
+            if (data.success && data.data) updateMessagesChart(data.data);
+        } catch (err) { console.error("Erreur messages chart :", err); }
+    }
+
+    function updateMessagesChart(dataset) {
+        const ctx = document.getElementById('messagesChart').getContext('2d');
+        const labels = dataset.map(d => d.period);
+        const values = dataset.map(d => d.count);
+
+        if (messagesChart) messagesChart.destroy();
+        messagesChart = new Chart(ctx, {
+            type: 'line',
+            data: { labels, datasets: [{ label: 'Messages', data: values, borderColor: '#6a1b9a', backgroundColor: 'rgba(106,27,154,0.1)', tension: 0.4, fill: true }] },
+            options: { responsive: true, plugins: { legend: { display: false } } }
+        });
+    }
+
+    // === Graphiques RDV ===
+    async function loadRdvData(period = 'day') {
+        try {
+            const res = await fetch(`/api/dashboard/stats/appointments?period=${period}`, { credentials: 'include' });
+            if (!res.ok) throw new Error('RDV API down');
+            const data = await res.json();
+            if (data.success && data.data) updateRdvChart(data.data);
+        } catch (err) { console.error("Erreur RDV chart :", err); }
+    }
+
+    function updateRdvChart(dataset) {
+        const ctx = document.getElementById('appointmentsChart').getContext('2d');
+        const labels = dataset.map(d => d.period);
+        const values = dataset.map(d => d.count);
+
+        if (appointmentsChart) appointmentsChart.destroy();
+        appointmentsChart = new Chart(ctx, {
+            type: 'bar',
+            data: { labels, datasets: [{ label: 'RDV', data: values, backgroundColor: '#9c27b0' }] },
+            options: { responsive: true, plugins: { legend: { display: false } } }
+        });
+    }
+
+    // === Changement de période ===
+    document.querySelectorAll('.period-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            this.parentElement.querySelectorAll('.period-btn').forEach(b => b.classList.remove('active'));
+            this.classList.add('active');
+            const type = this.dataset.type;
+            const period = this.dataset.period;
+            if (type === 'messages') loadMessagesData(period);
+            else loadRdvData(period);
+        });
+    });
+
+    // === Démarrage blindé ===
+    document.addEventListener('DOMContentLoaded', async () => {
+        console.log("Dashboard MediCare AI chargé");
+
+        // On charge tout en parallèle, sans bloquer si une API plante
+        await Promise.allSettled([
+            loadUsers(),
+            loadMessagesData('day'),
+            loadRdvData('day')
+        ]);
+
+        // On force la mise à jour des cartes même si une requête a foiré
+        updateStatsCards();
+    });
+</script>
+
+</body>
+</html>

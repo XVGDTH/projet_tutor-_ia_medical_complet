@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MediCare AI - Chatbot Médical</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+</head>
+<body>
+    
+    <!-- Données utilisateur depuis Flask -->
+    <div id="userData" style="display: none;" 
+         data-fullname="{{ user.fullname if user else '' }}"
+         data-email="{{ user.email if user else '' }}">
+    </div>
+
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <div class="logo">
+                <i class="fas fa-heartbeat"></i>
+                <h1>MediCare AI</h1>
+            </div>
+            <nav class="nav">
+                <button id="historyBtn" class="btn-secondary" onclick="window.location.href='/historique'">
+                    <i class="fas fa-history"></i> Historique
+                </button>
+                <button id="resetBtn" class="btn-secondary">
+                    <i class="fas fa-redo"></i> Nouvelle conversation
+                </button>
+                <button id="dashboardBtn" class="btn-secondary" onclick="window.location.href='/dashboard'">
+    <i class="fas fa-chart-line"></i> Dashboard
+</button>
+                <button id="appointmentBtn" class="btn-secondary" onclick="window.location.href='/rendezvous'">
+                    <i class="fas fa-calendar-check"></i> Prendre rendez-vous
+                </button>
+                <button id="logoutBtn" class="btn-secondary" onclick="window.location.href='/logout'">
+                    <i class="fas fa-sign-out-alt"></i> Déconnexion
+                </button>
+            </nav>
+        </div>
+    </header>
+
+
+
+
+    <!-- À ajouter dans index.html, juste après le header, avant le main -->
+
+<style>
+/* Styles pour le profile dans le header */
+.header .container {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.profile-section {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    position: relative;
+}
+
+.user-email-display {
+    font-size: 0.9rem;
+    color: #6a1b9a;
+    font-weight: 600;
+}
+
+.profile-button {
+    position: relative;
+    cursor: pointer;
+}
+
+.profile-avatar {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    border: 3px solid #6a1b9a;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 1.3rem;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.3s;
+    box-shadow: 0 4px 12px rgba(106, 27, 154, 0.3);
+}
+
+.profile-avatar:hover {
+    transform: scale(1.1);
+    box-shadow: 0 6px 20px rgba(106, 27, 154, 0.5);
+}
+
+.profile-avatar img {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.profile-dropdown {
+    position: absolute;
+    top: 60px;
+    right: 0;
+    background: white;
+    border-radius: 16px;
+    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.2);
+    min-width: 280px;
+    z-index: 1000;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-10px);
+    transition: all 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+}
+
+.profile-dropdown.show {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+}
+
+.dropdown-header {
+    padding: 20px;
+    border-bottom: 2px solid #f0f0f0;
+    text-align: center;
+}
+
+.dropdown-header img, .dropdown-header .avatar-placeholder {
+    width: 70px;
+    height: 70px;
+    border-radius: 50%;
+    margin: 0 auto 12px;
+    display: block;
+}
+
+.dropdown-header .avatar-placeholder {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 2rem;
+    font-weight: bold;
+}
+
+.dropdown-header h3 {
+    margin: 0;
+    font-size: 1.1rem;
+    color: #333;
+}
+
+.dropdown-header p {
+    margin: 5px 0 0 0;
+    font-size: 0.85rem;
+    color: #777;
+}
+
+.dropdown-menu {
+    padding: 10px 0;
+}
+
+.dropdown-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 20px;
+    color: #333;
+    text-decoration: none;
+    transition: all 0.3s;
+    cursor: pointer;
+}
+
+.dropdown-item:hover {
+    background: linear-gradient(90deg, #f3e7ff 0%, #e8f5e9 100%);
+}
+
+.dropdown-item i {
+    font-size: 1.2rem;
+    width: 25px;
+    text-align: center;
+}
+
+.dropdown-item.danger {
+    color: #dc3545;
+}
+
+.dropdown-item.danger:hover {
+    background: #ffebee;
+}
+
+.language-selector {
+    padding: 14px 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border-top: 2px solid #f0f0f0;
+}
+
+.language-selector i {
+    font-size: 1.2rem;
+    width: 25px;
+    text-align: center;
+    color: #6a1b9a;
+}
+
+.language-buttons {
+    display: flex;
+    gap: 8px;
+}
+
+.lang-btn {
+    padding: 6px 14px;
+    border: 2px solid #6a1b9a;
+    background: white;
+    color: #6a1b9a;
+    border-radius: 20px;
+    cursor: pointer;
+    font-size: 0.85rem;
+    font-weight: 600;
+    transition: all 0.3s;
+}
+
+.lang-btn:hover {
+    background: #6a1b9a;
+    color: white;
+}
+
+.lang-btn.active {
+    background: #6a1b9a;
+    color: white;
+}
+
+@media (max-width: 768px) {
+    .user-email-display {
+        display: none;
+    }
+    
+    .profile-dropdown {
+        right: -20px;
+        min-width: 250px;
+    }
+}
+</style>
+
+<!-- Modifier le header existant pour ajouter la section profile -->
+<header class="header">
+    <div class="container">
+        <div class="logo">
+            <i class="fas fa-heartbeat"></i>
+            <h1>MediCare AI</h1>
+        </div>
+        
+        <!-- Section Profile à ajouter ICI -->
+        <div class="profile-section">
+            <span class="user-email-display" id="userEmailDisplay"></span>
+            
+            <div class="profile-button" id="profileButton">
+                <div class="profile-avatar" id="profileAvatar">
+                    <!-- L'initiale ou la photo sera insérée ici -->
+                </div>
+                
+                <!-- Menu déroulant -->
+                <div class="profile-dropdown" id="profileDropdown">
+                    <div class="dropdown-header">
+                        <div class="avatar-placeholder" id="dropdownAvatar">
+                            <!-- Initiale ou photo -->
+                        </div>
+                        <h3 id="dropdownName">Nom Utilisateur</h3>
+                        <p id="dropdownEmail">email@example.com</p>
+                    </div>
+                    
+                    <div class="dropdown-menu">
+                        <a href="/profile" class="dropdown-item">
+                            <i class="fas fa-user-circle"></i>
+                            <span data-i18n="mon_profil">Mon Profil</span>
+                        </a>
+                        
+                        <a href="/rendezvous" class="dropdown-item">
+                            <i class="fas fa-calendar-check"></i>
+                            <span data-i18n="mes_rdv">Mes Rendez-vous</span>
+                        </a>
+                        
+                        <a href="/notifications" class="dropdown-item">
+                            <i class="fas fa-bell"></i>
+                            <span data-i18n="notifications">Notifications</span>
+                        </a>
+                        
+                        <a href="/urgence" class="dropdown-item">
+                            <i class="fas fa-ambulance"></i>
+                            <span data-i18n="urgence">Urgence</span>
+                        </a>
+                        
+                        <a href="/appeler-docteur" class="dropdown-item">
+                            <i class="fas fa-phone-alt"></i>
+                            <span data-i18n="appeler_docteur">Appeler un Docteur</span>
+                        </a>
+                        
+                        <a href="/dashboard" class="dropdown-item">
+                            <i class="fas fa-chart-line"></i>
+                            <span data-i18n="dashboard">Dashboard</span>
+                        </a>
+                        
+                        <a href="/historique" class="dropdown-item">
+                            <i class="fas fa-history"></i>
+                            <span data-i18n="historique">Historique</span>
+                        </a>
+                        
+                        <a href="/logout" class="dropdown-item logout-btn">
+    <i class="fas fa-sign-out-alt"></i>
+    <span data-i18n="deconnexion">Déconnexion</span>
+</a>
+                    </div>
+                    
+                    <div class="language-selector">
+                        <i class="fas fa-language"></i>
+                        <div class="language-buttons">
+                            <button class="lang-btn active" data-lang="fr" onclick="changeLang('fr')">🇫🇷 FR</button>
+                            <button class="lang-btn" data-lang="en" onclick="changeLang('en')">🇬🇧 EN</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Navigation existante peut rester ou être retirée selon vos préférences -->
+    </div>
+</header>
+
+<script>
+// Script pour gérer le profile dropdown
+document.addEventListener('DOMContentLoaded', async () => {
+    // Charger les infos utilisateur
+    await loadUserProfile();
+    
+    // Gérer le toggle du dropdown
+    const profileButton = document.getElementById('profileButton');
+    const profileDropdown = document.getElementById('profileDropdown');
+    
+    profileButton.addEventListener('click', (e) => {
+        e.stopPropagation();
+        profileDropdown.classList.toggle('show');
+    });
+    
+    // Fermer le dropdown en cliquant ailleurs
+    document.addEventListener('click', (e) => {
+        if (!profileButton.contains(e.target)) {
+            profileDropdown.classList.remove('show');
+        }
+    });
+});
+
+async function loadUserProfile() {
+    try {
+        const response = await fetch('/api/me', {
+            credentials: 'include'
+        });
+        
+        const data = await response.json();
+        
+        if (data.logged_in && data.user) {
+            const { name, email, photo } = data.user;
+            
+            // Afficher l'email
+            document.getElementById('userEmailDisplay').textContent = email;
+            
+            // Récupérer l'initiale
+            const initial = name.charAt(0).toUpperCase();
+            
+            // Avatar principal
+            const profileAvatar = document.getElementById('profileAvatar');
+            if (photo) {
+                profileAvatar.innerHTML = `<img src="${photo}" alt="Profile">`;
+            } else {
+                profileAvatar.textContent = initial;
+            }
+            
+            // Avatar dans le dropdown
+            const dropdownAvatar = document.getElementById('dropdownAvatar');
+            if (photo) {
+                dropdownAvatar.innerHTML = `<img src="${photo}" alt="Profile" style="width: 100%; height: 100%; border-radius: 50%; object-fit: cover;">`;
+            } else {
+                dropdownAvatar.textContent = initial;
+            }
+            
+            // Nom et email dans le dropdown
+            document.getElementById('dropdownName').textContent = name;
+            document.getElementById('dropdownEmail').textContent = email;
+        }
+    } catch (error) {
+        console.error('Erreur chargement profil:', error);
+    }
+}
+
+// Système de traduction
+const translations = {
+    fr: {
+        mon_profil: "Mon Profil",
+        mes_rdv: "Mes Rendez-vous",
+        notifications: "Notifications",
+        urgence: "Urgence",
+        appeler_docteur: "Appeler un Docteur",
+        dashboard: "Dashboard",
+        historique: "Historique",
+        deconnexion: "Déconnexion"
+    },
+    en: {
+        mon_profil: "My Profile",
+        mes_rdv: "My Appointments",
+        notifications: "Notifications",
+        urgence: "Emergency",
+        appeler_docteur: "Call a Doctor",
+        dashboard: "Dashboard",
+        historique: "History",
+        deconnexion: "Logout"
+    }
+};
+
+function changeLang(lang) {
+    // Sauvegarder la langue
+    localStorage.setItem('language', lang);
+    
+    // Mettre à jour les boutons
+    document.querySelectorAll('.lang-btn').forEach(btn => {
+        btn.classList.remove('active');
+        if (btn.dataset.lang === lang) {
+            btn.classList.add('active');
+        }
+    });
+    
+    // Traduire tous les éléments
+    document.querySelectorAll('[data-i18n]').forEach(element => {
+        const key = element.getAttribute('data-i18n');
+        if (translations[lang][key]) {
+            element.textContent = translations[lang][key];
+        }
+    });
+    
+    // Recharger la page avec la nouvelle langue
+    // window.location.href = `?lang=${lang}`;
+}
+
+// Charger la langue sauvegardée
+const savedLang = localStorage.getItem('language') || 'fr';
+changeLang(savedLang);
+</script>
+
+    <!-- Main Content -->
+    <main class="main">
+        <div class="container">
+            <!-- Info Banner -->
+            <div class="info-banner">
+                <i class="fas fa-info-circle"></i>
+                
+                <p style="background:#f8f5ff; padding:15px; border-radius:12px; border-left:4px solid #9c27b0; font-size:0.95rem; color:#444;">
+    <strong>MediCare AI</strong> est une plateforme intelligente de santé conçue pour vous accompagner au quotidien : prise de rendez-vous simplifiée, suivi personnalisé, réponses instantanées 24/7.<br><br>
+    
+</p>
+            </div>
+
+            <!-- Chat Container -->
+            <div class="chat-container">
+                <!-- GRAND ÉCRAN À GAUCHE -->
+                <div class="diagnosis-panel" id="diagnosisPanel">
+                    <h3><i class="fas fa-stethoscope"></i> Informations de diagnostic</h3>
+                    <div id="diagnosisContent" class="diagnosis-content">
+                        <p class="text-muted">Les informations apparaîtront ici après l'analyse...</p>
+                    </div>
+                    
+                    <hr style="margin: 20px 0; border: none; border-top: 2px solid #e5e7eb;">
+                    
+                    <!-- ZONE D'AFFICHAGE DES RÉPONSES DU BOT -->
+                    <div id="botResponsesArea" class="bot-responses-area">
+                        <h3><i class="fas fa-robot"></i> Réponses de l'assistant</h3>
+                        <div id="botResponses" class="bot-responses">
+                            <!-- Le message de bienvenue sera inséré par JavaScript -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PETIT ÉCRAN À DROITE -->
+                <div class="chat-box">
+                    <!-- Messages -->
+                    <div class="messages" id="messages">
+                        <!-- Les messages seront insérés par JavaScript -->
+                    </div>
+
+                    <!-- Input Area -->
+                    <div class="input-area">
+                        <form id="chatForm">
+                            <div class="input-group">
+                                <input 
+                                    type="text" 
+                                    id="messageInput" 
+                                    placeholder="Décrivez vos symptômes..." 
+                                    autocomplete="off"
+                                    required
+                                >
+                                <button type="submit" id="sendBtn" class="btn-primary">
+                                    <i class="fas fa-paper-plane"></i>
+                                </button>
+                            </div>
+                        </form>
+                        <div class="quick-actions">
+                            <button class="quick-btn" data-message="J'ai de la fièvre">
+                                🌡️ Fièvre
+                            </button>
+                            <button class="quick-btn" data-message="Douleur thoracique">
+                                💔 Douleur thoracique
+                            </button>
+                            <button class="quick-btn" data-message="Mal de tête">
+                                🤕 Mal de tête
+                            </button>
+                            <button class="quick-btn" data-message="Toux et fatigue">
+                                😷 Toux
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Loading Spinner -->
+    <div id="loadingSpinner" class="loading-spinner">
+        <div class="spinner"></div>
+        <p>Analyse en cours...</p>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <p>
+                <i class="fas fa-shield-alt"></i> 
+                MediCare AI - 2025 by <strong>Salomon BATIONO </strong> | 
+                <strong>Systeme complet de gestion médicale</strong> | 
+                En cas d'urgence : 15 ou 18
+            </p>
+        </div>
+    </footer>
+
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+    <!-- Service de notifications automatiques -->
+
+
+
+    
+
+<style>
+/* FORCE LA COULEUR VIOLET MÉDICALE – IMPOSSIBLE À ÉCRASER */
+.logout-btn {
+    display: flex !important;
+    align-items: center !important;
+    gap: 12px !important;
+    padding: 12px 20px !important;
+    margin: 10px 12px !important;
+    border-radius: 14px !important;
+    font-weight: 600 !important;
+    color: white !important;
+    background: linear-gradient(135deg, #6a1b9a, #9c27b0) !important;
+    box-shadow: 0 6px 20px rgba(106, 27, 154, 0.35) !important;
+    transition: all 0.3s ease !important;
+    text-decoration: none !important;
+    border: none !important;
+}
+
+.logout-btn:hover {
+    transform: translateY(-3px) !important;
+    box-shadow: 0 12px 30px rgba(106, 27, 154, 0.5) !important;
+    background: linear-gradient(135deg, #5a189a, #8e24aa) !important;
+}
+
+.logout-btn i,
+.logout-btn span {
+    color: white !important;
+}
+</style>
+
+</body>
+
+</html>

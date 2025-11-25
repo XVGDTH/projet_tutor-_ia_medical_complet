@@ -1,0 +1,39 @@
+disease,symptom_1,symptom_2,symptom_3,symptom_4,symptom_5,symptom_6,symptom_7,symptom_8,symptom_9,symptom_10,symptom_11,symptom_12
+Grippe,fièvre,toux,fatigue,maux de tête,douleurs musculaires,frissons,nez bouché,gorge irritée,éternuements,courbatures,perte d'appétit
+COVID-19,fièvre,toux sèche,fatigue,essoufflement,perte goût odeur,maux de tête,douleurs musculaires,diarrhée,gorge douloureuse,conjonctivite,confusion
+Gastro-entérite,vomissements,diarrhée,douleurs abdominales,fièvre légère,nausées,crampes ventre,fatigue,déshydratation,perte d'appétit
+Migraine,maux de tête intenses,nausées,sensibilité lumière,sensibilité bruit,aura visuelle,vertiges,fatigue,vomissements
+Angine,gorge douloureuse,fièvre,ganglions gonflés,plaques blanches,difficulté à avaler,maux de tête,fatigue,toux
+Bronchite,toux grasse,essoufflement,fièvre légère,douleurs thoraciques,sifflements respiratoires,mucus jaune,fatigue
+Pneumonie,fièvre élevée,toux productive,essoufflement sévère,douleurs poitrine,frissons,fatigue extrême,confusion,cyanose
+Infarctus du myocarde,douleur thoracique intense,essoufflement,sueurs froides,nausées,bras gauche douloureux,vertiges,angoisse,malaise
+AVC,douleur tête soudaine,paralysie visage,faiblesse bras,trouble parole,perte équilibre,vision double,confusion
+Infection urinaire,brûlures miction,douleurs bas ventre,envie fréquente uriner,urine trouble,fièvre légère,sang dans urine
+Appendicite,douleur ventre droite,fièvre,nausées,vomissements,douleur rebond,perte appétit,rigidité abdominale
+Calcul rénal,douleur lombaire intense,colique néphrétique,nausées,sang urine,envie fréquente uriner,fièvre
+Diabète décompensé,soif intense,fatigue extrême,urines abondantes,vision floue,perte poids,infections fréquentes
+Hypoglycémie,tremblements,sueurs,faim intense,anxiété,confusion,palpitations,vertiges
+Crise d'asthme,essoufflement,sifflements,toux,oppression thoracique,anxiété,difficulté parler
+Anémie,fatigue,pâleur,essoufflement,vertiges,palpitations,ongles cassants,cheveux secs
+Hypertension crise,maux de tête violents,saignement nez,vision trouble,essoufflement,angoisse
+Reflux gastro-œsophagien,brûlures estomac,régurgitations acides,douleur poitrine,gorge irritée,toux nocturne
+Ulcère gastrique,douleur épigastrique,brûlures estomac,nausées,selles noires,perte appétit
+Hépatite,fièvre,fatigue,jaunisse,douleurs abdominales,nausées,urines foncées,selles claires
+Dengue,fièvre élevée,maux de tête,douleurs musculaires,éruption cutanée,saignements,douleurs yeux
+Zona,éruption vésicules,douleur brûlante,prurit,fatigue,fièvre
+Varicelle,éruption vésicules,fièvre,fatigue,prurit intense
+Rougeole,fièvre élevée,toux,coryza,conjonctivite,éruption maculo-papuleuse,taches de Köplik
+Otite,oreille douloureuse,fièvre,perte audition,écoulement oreille
+Sinusite,douleur visage,nez bouché,écoulement nasal,fièvre,maux de tête,fatigue
+Conjonctivite,yeux rouges,larmoiement,prurit yeux,vision floue,sensation corps étranger
+Allergie sévère,éruption cutanée,prurit,dème visage,essoufflement,éternuements,nez qui coule
+Anxiété,palpitations,tremblements,sueurs,angoisse,sensation étouffement,vertiges
+Dépression,fatigue profonde,tristesse,perte intérêt,sommeil perturbé,appétit modifié,idées noires
+Burn-out,épuisement extrême,cynisme,détachement,insomnie,baisse performance
+Insuffisance cardiaque,essoufflement effort,œdèmes jambes,fatigue,toux nocturne,prise poids
+Arythmie,palpitations,vertiges,malaise,essoufflement,perte connaissance
+Hypothyroïdie,fatigue,prise poids,peau sèche,cheveux cassants,sensibilité froid,constipation
+Hyperthyroïdie,perte poids,palpitations,nervosité,sueurs,chaleur,intolérance chaleur
+Arthrose,douleurs articulaires,raideur matinale,enflure articulations,crépitements
+Sciatique,douleur lombaire irradie jambe,engourdissement jambe,faiblesse musculaire
+Hernie discale,douleur dos intense,douleur irradie jambe,engourdissement,picotements

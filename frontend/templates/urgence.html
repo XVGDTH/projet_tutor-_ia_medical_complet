@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Urgence | MediCare AI</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 0;
+        }
+
+        /* Header Moderne */
+        .modern-header {
+            background: white;
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .logo-section {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-icon {
+            width: 45px;
+            height: 45px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.5rem;
+        }
+
+        .logo-text {
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 8px 15px;
+            background: #f8f9fa;
+            border-radius: 25px;
+        }
+
+        .user-email {
+            font-size: 0.9rem;
+            color: #666;
+            font-weight: 500;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+            font-size: 1.1rem;
+        }
+
+        .emergency-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 30px 20px;
+        }
+
+        .btn-back {
+            background: white;
+            color: #667eea;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 15px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 25px;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+            transition: all 0.3s;
+        }
+
+        .btn-back:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+            background: #667eea;
+            color: white;
+        }
+
+        .emergency-header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.03); }
+        }
+
+        .emergency-header h1 {
+            font-size: 3rem;
+            margin: 0 0 15px 0;
+            text-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+        }
+
+        .emergency-header h1 i {
+            background: white;
+            color: #ff6b6b;
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+        }
+
+        .emergency-header p {
+            font-size: 1.4rem;
+            opacity: 0.95;
+            font-weight: 500;
+        }
+
+        .emergency-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .emergency-card {
+            background: white;
+            border-radius: 25px;
+            padding: 35px;
+            text-align: center;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s;
+            cursor: pointer;
+            border: 3px solid transparent;
+        }
+
+        .emergency-card:hover {
+            transform: translateY(-10px) scale(1.02);
+            box-shadow: 0 20px 50px rgba(102, 126, 234, 0.4);
+            border-color: #667eea;
+        }
+
+        .emergency-card i {
+            font-size: 4.5rem;
+            margin-bottom: 20px;
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .emergency-card h2 {
+            color: #333;
+            font-size: 1.8rem;
+            margin: 0 0 12px 0;
+            font-weight: 700;
+        }
+
+        .emergency-card p {
+            color: #666;
+            font-size: 1.1rem;
+            margin: 0 0 20px 0;
+        }
+
+        .emergency-card .phone-number {
+            font-size: 3rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin: 20px 0;
+        }
+
+        .btn-call {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 50px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 6px 20px rgba(255, 107, 107, 0.3);
+        }
+
+        .btn-call:hover {
+            transform: scale(1.1);
+            box-shadow: 0 10px 30px rgba(255, 107, 107, 0.5);
+        }
+
+        .info-banner {
+            background: white;
+            border-radius: 25px;
+            padding: 40px;
+            margin-top: 30px;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.2);
+        }
+
+        .info-banner h3 {
+            color: #667eea;
+            font-size: 1.8rem;
+            margin: 0 0 25px 0;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            font-weight: 700;
+        }
+
+        .info-banner h3 i {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .info-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            display: grid;
+            gap: 15px;
+        }
+
+        .info-list li {
+            padding: 18px;
+            background: linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            transition: all 0.3s;
+            border-left: 4px solid #667eea;
+        }
+
+        .info-list li:hover {
+            transform: translateX(10px);
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.2);
+        }
+
+        .info-list li i {
+            color: white;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+            flex-shrink: 0;
+        }
+
+        .info-list li span {
+            flex: 1;
+            color: #333;
+            font-size: 1rem;
+            line-height: 1.5;
+        }
+
+        .info-list li strong {
+            color: #667eea;
+            font-weight: 600;
+        }
+
+        @media (max-width: 768px) {
+            .emergency-header h1 {
+                font-size: 2rem;
+                flex-direction: column;
+            }
+
+            .emergency-header h1 i {
+                width: 60px;
+                height: 60px;
+                font-size: 2rem;
+            }
+
+            .emergency-card {
+                padding: 25px;
+            }
+
+            .user-email {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header Moderne -->
+    <header class="modern-header">
+        <div class="logo-section">
+            <div class="logo-icon">
+                <i class="fas fa-heartbeat"></i>
+            </div>
+            <h1 class="logo-text">MediCare AI</h1>
+        </div>
+
+        <div class="user-profile">
+            <span class="user-email" id="headerUserEmail">{{ user.email if user else '' }}</span>
+            <div class="user-avatar" id="headerUserAvatar">
+                {{ user.fullname[0].upper() if user and user.fullname else 'U' }}
+            </div>
+        </div>
+    </header>
+
+    <div class="emergency-container">
+        <button class="btn-back" onclick="window.location.href='/chat'">
+            <i class="fas fa-arrow-left"></i> Retour
+        </button>
+
+        <div class="emergency-header">
+            <h1>
+                <i class="fas fa-exclamation-triangle"></i>
+                URGENCE MÉDICALE
+            </h1>
+            <p>En cas d'urgence vitale, composez immédiatement ces numéros</p>
+        </div>
+
+        <div class="emergency-grid">
+            <div class="emergency-card" onclick="window.location.href='tel:15'">
+                <i class="fas fa-ambulance"></i>
+                <h2>SAMU</h2>
+                <p>Urgence médicale</p>
+                <div class="phone-number">15</div>
+                <a href="tel:15" class="btn-call" onclick="event.stopPropagation()">
+                    <i class="fas fa-phone-alt"></i> Appeler le 15
+                </a>
+            </div>
+
+            <div class="emergency-card" onclick="window.location.href='tel:112'">
+                <i class="fas fa-hospital"></i>
+                <h2>Urgences Européennes</h2>
+                <p>Numéro d'urgence unique</p>
+                <div class="phone-number">112</div>
+                <a href="tel:112" class="btn-call" onclick="event.stopPropagation()">
+                    <i class="fas fa-phone-alt"></i> Appeler le 112
+                </a>
+            </div>
+
+            <div class="emergency-card" onclick="window.location.href='tel:18'">
+                <i class="fas fa-fire-extinguisher"></i>
+                <h2>Pompiers</h2>
+                <p>Incendie & secours</p>
+                <div class="phone-number">18</div>
+                <a href="tel:18" class="btn-call" onclick="event.stopPropagation()">
+                    <i class="fas fa-phone-alt"></i> Appeler le 18
+                </a>
+            </div>
+
+            <div class="emergency-card" onclick="window.location.href='tel:17'">
+                <i class="fas fa-shield-alt"></i>
+                <h2>Police Secours</h2>
+                <p>Urgence sécuritaire</p>
+                <div class="phone-number">17</div>
+                <a href="tel:17" class="btn-call" onclick="event.stopPropagation()">
+                    <i class="fas fa-phone-alt"></i> Appeler le 17
+                </a>
+            </div>
+
+            <div class="emergency-card" onclick="window.location.href='tel:114'">
+                <i class="fas fa-deaf"></i>
+                <h2>Urgences Sourds/Malentendants</h2>
+                <p>Par SMS ou Fax</p>
+                <div class="phone-number">114</div>
+                <a href="tel:114" class="btn-call" onclick="event.stopPropagation()">
+                    <i class="fas fa-phone-alt"></i> Contacter le 114
+                </a>
+            </div>
+
+            <div class="emergency-card" onclick="window.location.href='tel:3237'">
+                <i class="fas fa-pills"></i>
+                <h2>Pharmacie de Garde</h2>
+                <p>Trouver une pharmacie ouverte</p>
+                <div class="phone-number">3237</div>
+                <a href="tel:3237" class="btn-call" onclick="event.stopPropagation()">
+                    <i class="fas fa-phone-alt"></i> Appeler le 3237
+                </a>
+            </div>
+        </div>
+
+        <div class="info-banner">
+            <h3>
+                <i class="fas fa-info-circle"></i>
+                Que faire en cas d'urgence ?
+            </h3>
+            <ul class="info-list">
+                <li>
+                    <i class="fas fa-check-circle"></i>
+                    <span><strong>Restez calme</strong> et évaluez la situation</span>
+                </li>
+                <li>
+                    <i class="fas fa-check-circle"></i>
+                    <span><strong>Appelez les secours</strong> en composant le 15 ou le 112</span>
+                </li>
+                <li>
+                    <i class="fas fa-check-circle"></i>
+                    <span><strong>Ne raccrochez pas</strong> tant que l'opérateur ne vous le demande pas</span>
+                </li>
+                <li>
+                    <i class="fas fa-check-circle"></i>
+                    <span><strong>Décrivez précisément</strong> la situation et votre localisation</span>
+                </li>
+                <li>
+                    <i class="fas fa-check-circle"></i>
+                    <span><strong>Suivez les instructions</strong> de l'opérateur</span>
+                </li>
+                <li>
+                    <i class="fas fa-check-circle"></i>
+                    <span><strong>Ne bougez pas la victime</strong> sauf si sa vie est en danger</span>
+                </li>
+            </ul>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/notification-service.js') }}"></script>
+</body>
+</html>

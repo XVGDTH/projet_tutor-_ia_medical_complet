@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Historique - MediCare AI</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 0;
+        }
+
+        /* Header Moderne */
+        .modern-header {
+            background: white;
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .logo-section {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-icon {
+            width: 45px;
+            height: 45px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.5rem;
+        }
+
+        .logo-text {
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .nav-buttons {
+            display: flex;
+            gap: 15px;
+        }
+
+        .nav-btn {
+            background: transparent;
+            border: none;
+            color: #667eea;
+            padding: 10px 18px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 0.95rem;
+            font-weight: 600;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .nav-btn:hover {
+            background: #f3f0ff;
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 8px 15px;
+            background: #f8f9fa;
+            border-radius: 25px;
+        }
+
+        .user-email {
+            font-size: 0.9rem;
+            color: #666;
+            font-weight: 500;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+            font-size: 1.1rem;
+        }
+
+        .history-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 30px 20px;
+        }
+
+        .history-header {
+            background: white;
+            padding: 35px;
+            border-radius: 25px;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.2);
+            margin-bottom: 30px;
+        }
+
+        .history-header h1 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 2.2rem;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .history-header p {
+            color: #666;
+            font-size: 1.1rem;
+        }
+
+        .sessions-list {
+            display: grid;
+            gap: 20px;
+        }
+
+        .session-card {
+            background: white;
+            border-radius: 25px;
+            padding: 30px;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.15);
+            transition: all 0.3s;
+            cursor: pointer;
+            border: 3px solid transparent;
+        }
+
+        .session-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 50px rgba(102, 126, 234, 0.3);
+            border-color: #667eea;
+        }
+
+        .session-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .session-date {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #667eea;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .session-info {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .session-badge {
+            padding: 8px 18px;
+            border-radius: 50px;
+            font-size: 0.9rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+        }
+
+        .session-preview {
+            color: #666;
+            line-height: 1.6;
+            margin-bottom: 20px;
+            padding: 15px;
+            background: linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%);
+            border-radius: 12px;
+            border-left: 4px solid #667eea;
+        }
+
+        .session-preview strong {
+            color: #667eea;
+        }
+
+        .session-actions {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .btn-view, .btn-delete {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.95rem;
+        }
+
+        .btn-view {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-view:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.5);
+        }
+
+        .btn-delete {
+            background: white;
+            color: #ff6b6b;
+            border: 2px solid #ff6b6b;
+        }
+
+        .btn-delete:hover {
+            background: #ff6b6b;
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        /* Modal */
+        .conversation-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .conversation-modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 25px;
+            width: 90%;
+            max-width: 900px;
+            max-height: 80vh;
+            overflow: hidden;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        .modal-header {
+            padding: 25px 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-header h2 {
+            margin: 0;
+            font-size: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .modal-close {
+            background: rgba(255,255,255,0.2);
+            border: none;
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+        }
+
+        .modal-close:hover {
+            background: rgba(255,255,255,0.3);
+            transform: rotate(90deg);
+        }
+
+        .modal-body {
+            padding: 25px 30px;
+            overflow-y: auto;
+            max-height: calc(80vh - 90px);
+        }
+
+        .message-item {
+            margin-bottom: 20px;
+            padding: 18px;
+            border-radius: 15px;
+        }
+
+        .message-user {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            margin-left: 15%;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .message-bot {
+            background: linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%);
+            margin-right: 15%;
+            border-left: 4px solid #667eea;
+        }
+
+        .message-timestamp {
+            font-size: 0.85rem;
+            color: #999;
+            margin-top: 8px;
+            opacity: 0.8;
+        }
+
+        .no-sessions {
+            text-align: center;
+            padding: 80px 20px;
+            background: white;
+            border-radius: 25px;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.15);
+        }
+
+        .no-sessions i {
+            font-size: 5rem;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 25px;
+        }
+
+        .no-sessions h2 {
+            color: #333;
+            margin-bottom: 15px;
+        }
+
+        .no-sessions p {
+            color: #666;
+            font-size: 1.1rem;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 60px;
+            background: white;
+            border-radius: 25px;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.15);
+        }
+
+        .spinner {
+            width: 60px;
+            height: 60px;
+            border: 5px solid #f3f0ff;
+            border-top-color: #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .loading p {
+            color: #667eea;
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        @media (max-width: 768px) {
+            .nav-buttons {
+                display: none;
+            }
+
+            .user-email {
+                display: none;
+            }
+
+            .message-user {
+                margin-left: 5%;
+            }
+
+            .message-bot {
+                margin-right: 5%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Données utilisateur -->
+    <div id="userData" style="display: none;" 
+         data-fullname="{{ user.fullname if user else '' }}"
+         data-email="{{ user.email if user else '' }}">
+    </div>
+
+    <!-- Header Moderne -->
+    <header class="modern-header">
+        <div class="logo-section">
+            <div class="logo-icon">
+                <i class="fas fa-heartbeat"></i>
+            </div>
+            <h1 class="logo-text">MediCare AI</h1>
+        </div>
+
+        <nav class="nav-buttons">
+            <button class="nav-btn" onclick="window.location.href='/chat'">
+                <i class="fas fa-comments"></i> Retour au chat
+            </button>
+            <button class="nav-btn" onclick="window.location.href='/logout'">
+                <i class="fas fa-sign-out-alt"></i> Déconnexion
+            </button>
+        </nav>
+
+        <div class="user-profile">
+            <span class="user-email" id="headerUserEmail">{{ user.email if user else '' }}</span>
+            <div class="user-avatar" id="headerUserAvatar">
+                {{ user.fullname[0].upper() if user and user.fullname else 'U' }}
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main">
+        <div class="history-container">
+            <!-- Header -->
+            <div class="history-header">
+                <h1><i class="fas fa-history"></i> Historique de vos conversations</h1>
+                <p id="userWelcome"></p>
+            </div>
+
+            <!-- Loading -->
+            <div id="loadingArea" class="loading">
+                <div class="spinner"></div>
+                <p>Chargement de votre historique...</p>
+            </div>
+
+            <!-- Sessions List -->
+            <div id="sessionsList" class="sessions-list" style="display: none;">
+                <!-- Les sessions seront insérées ici par JavaScript -->
+            </div>
+
+            <!-- No Sessions -->
+            <div id="noSessions" class="no-sessions" style="display: none;">
+                <i class="fas fa-comments"></i>
+                <h2>Aucune conversation</h2>
+                <p>Vous n'avez pas encore de conversation enregistrée.</p>
+                <button class="btn-view" onclick="window.location.href='/chat'" style="margin-top: 25px;">
+                    <i class="fas fa-plus"></i> Démarrer une conversation
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <!-- Modal pour afficher une conversation -->
+    <div id="conversationModal" class="conversation-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2><i class="fas fa-comments"></i> Détails de la conversation</h2>
+                <button class="modal-close" id="closeModal">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body" id="modalBody">
+                <!-- Les messages seront insérés ici -->
+            </div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/notification-service.js') }}"></script>
+    
+    <script>
+        // Récupérer les données utilisateur
+        const userDataEl = document.getElementById('userData');
+        const USER_INFO = {
+            fullname: userDataEl ? userDataEl.dataset.fullname : '',
+            email: userDataEl ? userDataEl.dataset.email : ''
+        };
+
+        // Éléments DOM
+        const elements = {
+            loadingArea: document.getElementById('loadingArea'),
+            sessionsList: document.getElementById('sessionsList'),
+            noSessions: document.getElementById('noSessions'),
+            userWelcome: document.getElementById('userWelcome'),
+            conversationModal: document.getElementById('conversationModal'),
+            closeModal: document.getElementById('closeModal'),
+            modalBody: document.getElementById('modalBody')
+        };
+
+        // Afficher le message de bienvenue
+        elements.userWelcome.textContent = `Bienvenue ${USER_INFO.fullname}. Retrouvez ici toutes vos conversations passées.`;
+
+        // Charger les sessions
+        async function loadSessions() {
+            try {
+                console.log('📜 Chargement des sessions...');
+                
+                const response = await fetch('/api/history/sessions', {
+                    credentials: 'include'
+                });
+                
+                console.log('📥 Réponse reçue, status:', response.status);
+                
+                const data = await response.json();
+                console.log('📊 Données:', data);
+
+                elements.loadingArea.style.display = 'none';
+
+                if (data.success && data.sessions && data.sessions.length > 0) {
+                    console.log(`✅ ${data.sessions.length} sessions trouvées`);
+                    displaySessions(data.sessions);
+                } else {
+                    console.log('ℹ️ Aucune session trouvée');
+                    elements.noSessions.style.display = 'block';
+                }
+            } catch (error) {
+                console.error('❌ Erreur:', error);
+                elements.loadingArea.innerHTML = '<p style="color: #ff6b6b; font-weight: 600;">❌ Erreur de chargement</p>';
+            }
+        }
+
+        // Afficher les sessions
+        function displaySessions(sessions) {
+            elements.sessionsList.style.display = 'grid';
+            elements.sessionsList.innerHTML = '';
+
+            sessions.forEach(session => {
+                const card = createSessionCard(session);
+                elements.sessionsList.appendChild(card);
+            });
+        }
+
+       function createSessionCard(session) {
+    const card = document.createElement('div');
+    card.className = 'session-card';
+
+    // Formatage sécurisé de la date
+    let formattedDate = 'Date inconnue';
+    if (session.start_date) {
+        try {
+            const date = new Date(session.start_date);
+            if (!isNaN(date.getTime())) {
+                formattedDate = date.toLocaleDateString('fr-FR', {
+                    day: 'numeric',
+                    month: 'long',
+                    year: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit'
+                });
+            }
+        } catch (e) {
+            console.warn('Date invalide:', session.start_date);
+        }
+    }
+
+    const firstMsg = (session.first_message || '').substring(0, 150) + 
+                     ((session.first_message || '').length > 150 ? '...' : '');
+
+    card.innerHTML = `
+        <div class="session-header">
+            <div class="session-date">
+                <i class="fas fa-calendar-alt"></i> ${formattedDate}
+            </div>
+            <div class="session-info">
+                <span class="session-badge">
+                    <i class="fas fa-comments"></i> ${session.message_count || 0} messages
+                </span>
+            </div>
+        </div>
+        <div class="session-preview">
+            <strong>Premier message :</strong> ${firstMsg || 'Aucun message'}
+        </div>
+        <div class="session-actions">
+            <button class="btn-view" onclick="viewSession('${session.session_id}')">
+                <i class="fas fa-eye"></i> Voir la conversation
+            </button>
+            <button class="btn-delete" onclick="deleteSession('${session.session_id}')">
+                <i class="fas fa-trash"></i> Supprimer
+            </button>
+        </div>
+    `;
+
+    return card;
+}
+
+        // Afficher la conversation dans le modal
+        function displayConversation(messages) {
+            elements.modalBody.innerHTML = '';
+
+            messages.forEach(msg => {
+                const messageDiv = document.createElement('div');
+                messageDiv.className = `message-item ${msg.is_user ? 'message-user' : 'message-bot'}`;
+
+                const timestamp = new Date(msg.timestamp).toLocaleString('fr-FR');
+
+                messageDiv.innerHTML = `
+                    <div>${msg.message}</div>
+                    <div class="message-timestamp">${timestamp}</div>
+                `;
+
+                elements.modalBody.appendChild(messageDiv);
+            });
+        }
+
+        // Supprimer une session
+        async function deleteSession(sessionId) {
+            if (!confirm('Voulez-vous vraiment supprimer cette conversation ?')) {
+                return;
+            }
+
+            try {
+                console.log('🗑️ Suppression session:', sessionId);
+                
+                const response = await fetch(`/api/history/session/${sessionId}`, {
+                    method: 'DELETE',
+                    credentials: 'include'
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    console.log('✅ Session supprimée');
+                    alert('Conversation supprimée avec succès');
+                    loadSessions(); // Recharger la liste
+                } else {
+                    alert('Erreur: ' + data.error);
+                }
+            } catch (error) {
+                console.error('❌ Erreur:', error);
+                alert('Erreur lors de la suppression');
+            }
+        }
+
+        // Fermer le modal
+        elements.closeModal.addEventListener('click', () => {
+            elements.conversationModal.classList.remove('active');
+        });
+
+        elements.conversationModal.addEventListener('click', (e) => {
+            if (e.target === elements.conversationModal) {
+                elements.conversationModal.classList.remove('active');
+            }
+        });
+
+        // Charger au démarrage
+        document.addEventListener('DOMContentLoaded', () => {
+            console.log('📜 Page historique chargée');
+            console.log('👤 Utilisateur:', USER_INFO);
+            loadSessions();
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+pour executer le fichier data_loader: python -m src.data_processing.data_loader
+nettoyage des données avec python -m src.data_processing.data_cleaner
+test du fichier analyses de symptomes avec python -m src.ml_models.symptom_analyzer
+test de predictor: python -m src.ml_models.disease_predictor
+
+test de reponses du chatbot: python -m src.chatbot.response_generator
+
+test de conversation chatbot: python -m src.chatbot.conversation_manager
