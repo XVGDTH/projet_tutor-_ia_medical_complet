@@ -794,3 +794,328 @@ hr {
     font-size: 0.95rem;
     letter-spacing: 0.5px;
 }
+
+
+
+
+/* Diagnostic mis en évidence */
+.diagnosis-highlight {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 20px;
+    border-radius: 15px;
+    margin: 15px 0;
+    box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+    font-weight: 700;
+}
+
+/* Infos patient */
+.patient-info {
+    background: #f8f9fa;
+    padding: 15px;
+    border-radius: 10px;
+    border-left: 5px solid #667eea;
+    margin: 10px 0;
+}
+
+/* Hypothèses */
+.hypotheses-section {
+    background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+    color: white;
+    padding: 15px;
+    border-radius: 12px;
+    margin: 10px 0;
+}
+
+/* Prédiction ML */
+.ml-prediction {
+    background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+    color: white;
+    padding: 15px;
+    border-radius: 12px;
+    margin: 10px 0;
+}
+
+/* Recommandations */
+.recommendations {
+    background: #e8f5e9;
+    padding: 15px;
+    border-radius: 12px;
+    border-left: 5px solid #4caf50;
+    margin: 10px 0;
+}
+
+/* Urgence critique */
+.urgency-critical {
+    background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%);
+    color: white;
+    padding: 20px;
+    border-radius: 12px;
+    margin: 15px 0;
+    font-weight: 700;
+    text-align: center;
+    animation: pulse 2s infinite;
+}
+
+/* Urgence modérée */
+.urgency-moderate {
+    background: linear-gradient(135deg, #feca57 0%, #ff9ff3 100%);
+    color: white;
+    padding: 15px;
+    border-radius: 12px;
+    margin: 10px 0;
+}
+
+/* Footer info */
+.footer-info {
+    background: #f0f0f0;
+    padding: 15px;
+    border-radius: 10px;
+    margin: 10px 0;
+    text-align: center;
+}
+
+/* MENU INTERACTIF */
+.interactive-menu {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 25px;
+    border-radius: 20px;
+    margin: 20px 0;
+    box-shadow: 0 10px 30px rgba(102, 126, 234, 0.5);
+}
+
+.menu-options {
+    background: rgba(255, 255, 255, 0.15);
+    padding: 20px;
+    border-radius: 15px;
+    margin: 15px 0;
+}
+
+.menu-options div {
+    margin: 12px 0;
+    padding: 12px;
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.3s;
+    font-size: 1.05rem;
+}
+
+.menu-options div:hover {
+    background: rgba(255, 255, 255, 0.3);
+    transform: translateX(10px);
+}
+
+.menu-number {
+    font-size: 1.3rem;
+    font-weight: 900;
+    color: #ffd700;
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+}
+
+@keyframes pulse {
+    0%, 100% {
+        box-shadow: 0 10px 30px rgba(255, 107, 107, 0.5);
+    }
+    50% {
+        box-shadow: 0 10px 50px rgba(255, 107, 107, 0.8);
+        transform: scale(1.02);
+    }
+}
+
+
+/* animation pour les redirections */
+
+/* ========================================
+   ANIMATIONS DE REDIRECTION
+   À ajouter dans style.css
+   ======================================== */
+
+/* Animation pulse pour les messages de redirection */
+@keyframes pulse {
+    0%, 100% {
+        opacity: 1;
+        transform: scale(1);
+        box-shadow: 0 4px 6px rgba(34, 197, 94, 0.2);
+    }
+    50% {
+        opacity: 0.85;
+        transform: scale(1.02);
+        box-shadow: 0 6px 12px rgba(34, 197, 94, 0.4);
+    }
+}
+
+/* Style pour les messages de redirection */
+.message.redirect-message {
+    background: linear-gradient(135deg, #dcfce7 0%, #bbf7d0 100%) !important;
+    border: 2px solid #22c55e !important;
+    font-weight: 600 !important;
+    animation: pulse 1.5s ease-in-out infinite !important;
+}
+
+/* Message de transition de redirection */
+.transition-redirect {
+    background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+    border-left: 4px solid #f59e0b;
+    padding: 16px;
+    border-radius: 10px;
+    margin: 12px 0;
+    font-weight: 600;
+    box-shadow: 0 4px 8px rgba(245, 158, 11, 0.2);
+    animation: slideIn 0.5s ease-out;
+}
+
+/* Animation de slide-in pour les messages */
+@keyframes slideIn {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Style pour les balises REDIRECT dans les messages */
+.bot-message strong:contains("REDIRECT") {
+    color: #16a34a;
+    background: #dcfce7;
+    padding: 6px 12px;
+    border-radius: 6px;
+    border: 2px solid #22c55e;
+    display: inline-block;
+    font-size: 1.1em;
+}
+
+/* Animation de rotation pour l'icône de redirection */
+@keyframes rotate {
+    from {
+        transform: rotate(0deg);
+    }
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.redirect-icon {
+    display: inline-block;
+    animation: rotate 2s linear infinite;
+}
+
+/* Overlay de chargement pour la redirection */
+.redirect-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(255, 255, 255, 0.95);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    z-index: 9999;
+    animation: fadeIn 0.3s ease-in;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+.redirect-overlay-content {
+    text-align: center;
+    padding: 40px;
+    background: white;
+    border-radius: 20px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+}
+
+.redirect-overlay-content .spinner {
+    width: 50px;
+    height: 50px;
+    border: 4px solid #e5e7eb;
+    border-top: 4px solid #3b82f6;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+    margin: 0 auto 20px;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+/* Message de succès de redirection */
+.redirect-success {
+    background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%);
+    border: 2px solid #10b981;
+    padding: 16px;
+    border-radius: 12px;
+    text-align: center;
+    font-weight: 700;
+    color: #065f46;
+    animation: successPulse 0.5s ease-out;
+}
+
+@keyframes successPulse {
+    0% {
+        transform: scale(0.95);
+        opacity: 0;
+    }
+    50% {
+        transform: scale(1.05);
+    }
+    100% {
+        transform: scale(1);
+        opacity: 1;
+    }
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .redirect-overlay-content {
+        padding: 30px 20px;
+        margin: 0 20px;
+    }
+    
+    .redirect-overlay-content .spinner {
+        width: 40px;
+        height: 40px;
+    }
+}
+
+/* 
+// ⭐ BONUS : Animation fadeOut (à ajouter au CSS) */
+
+@keyframes fadeOut {
+    from {
+        opacity: 1;
+    }
+    to {
+        opacity: 0;
+    }
+}
+
+
+/* 
+// ⭐ FONCTION HELPER : Créer une animation de pulse (à ajouter au CSS) */
+
+
+@keyframes pulse {
+    0%, 100% {
+        opacity: 1;
+        transform: scale(1);
+    }
+    50% {
+        opacity: 0.8;
+        transform: scale(1.02);
+    }
+}
+

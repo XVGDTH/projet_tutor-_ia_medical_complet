@@ -6,6 +6,9 @@ from langchain_core.runnables import RunnablePassthrough
 from langchain_core.output_parsers import StrOutputParser
 from pathlib import Path
 import traceback
+from dotenv import load_dotenv
+import os
+load_dotenv()
 
 
 class MedicalRAG:
@@ -21,7 +24,7 @@ class MedicalRAG:
         if self._initialized:
             return
 
-        print("Chargement de la base documentaire + Groq (réponses instantanées)...")
+        print("Chargement de mes données entrainées")
         try:
             base_dir = Path(__file__).parent.parent.parent
             vectorstore_path = base_dir / "vectorstore"
@@ -43,8 +46,11 @@ class MedicalRAG:
                 # model="llama-3.1-70b-versatile-beta",
                 model="llama-3.3-70b-versatile",  
                 temperature=0.2,
-                groq_api_key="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"
+                # groq_api_key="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"
+                groq_api_key=os.getenv('GROQ_API_KEY')
+                
             )
+            
 
             template = """Tu es un médecin expérimenté, bienveillant et très précis.
 Réponds en français clair et rassurant, en te basant UNIQUEMENT sur les documents fournis (PDF et Word médicaux).
@@ -69,7 +75,7 @@ Réponse professionnelle, complète et rassurante :"""
             self._initialized = True
 
         except Exception as e:
-            print(f"ERREUR LORS DU CHARGEMENT RAG : {e}")
+            print(f"ERREUR LORS DU CHARGEMENT des données : {e}")
             traceback.print_exc()
             self.chain = None
 
@@ -100,7 +106,7 @@ Réponse professionnelle, complète et rassurante :"""
             return answer.strip()
 
         except Exception as e:
-            print("ERREUR PENDANT L'INFÉRENCE RAG :")
+            print("ERREUR PENDANT L'INFÉRENCE  :")
             traceback.print_exc()
             return "Je suis désolé, une erreur technique empêche l'analyse pour le moment. Réessayez dans 5 secondes."
 

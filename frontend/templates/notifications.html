@@ -378,6 +378,42 @@
                 display: none;
             }
         }
+
+        /* ===== DÉSACTIVATION COMPLÈTE DES ANIMATIONS ===== */
+* {
+    animation: none !important;
+    transition: none !important;
+}
+
+/* Désactiver l'animation du spinner de chargement */
+.loading i.fa-spinner,
+.fa-spinner,
+.fa-spin {
+    animation: none !important;
+}
+
+/* Désactiver les effets de hover */
+.btn-back:hover,
+.notification-card:hover {
+    transform: none !important;
+}
+
+/* Désactiver l'animation de highlight */
+.notification-card.highlighted {
+    animation: none !important;
+}
+
+/* Désactiver l'animation de rotation */
+@keyframes spin {
+    100% { transform: none; }
+}
+
+/* Désactiver l'animation de highlight */
+@keyframes highlight {
+    0%, 100% { 
+        background: linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%);
+    }
+}
     </style>
 </head>
 <body>

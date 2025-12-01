@@ -1,172 +1,3 @@
-# from datetime import datetime
-# from src.chatbot.rag_medical import MedicalRAG
-# from src.chatbot.enhanced_medical_predictor import enhanced_predictor
-# from src.chatbot.response_generator import ResponseGenerator
-
-# # Initialisation
-# rag = MedicalRAG()
-# response_gen = ResponseGenerator() if 'ResponseGenerator' in globals() else None
-
-# class ConversationManager:
-#     def __init__(self):
-#         self.bot_name = "MediCare AI Pro"
-#         self.state = "waiting_symptom"  # États : waiting_symptom → waiting_age → diagnosed
-#         self.context = {
-#             'conversation_history': [],
-#             'start_time': datetime.now(),
-#             'last_diagnosis': None,
-#             'symptom_text': '',
-#             'detected_symptoms': [],
-#             'age': None
-#         }
-
-#     def process_message(self, user_message: str) -> str:
-#         msg = user_message.strip()
-#         lower_msg = msg.lower()
-
-#         # === 1. L'utilisateur donne seulement un symptôme ou une douleur ===
-#         if self.state == "waiting_symptom" or self.context['age'] is None:
-#             # On cumule les symptômes
-#             self.context['symptom_text'] += " " + msg
-#             words = [w.strip(".,!?") for w in lower_msg.replace(" et ", " ").split() if len(w) > 2]
-#             self.context['detected_symptoms'].extend(words)
-#             self.context['detected_symptoms'] = list(set(self.context['detected_symptoms']))
-
-#             # Réponse détaillée UNIQUEMENT avec le RAG Groq
-#             try:
-#                 rag_response = rag.ask(msg)
-#                 if "Sources :" in rag_response:
-#                     text_part = rag_response.split("Sources :")[0].strip()
-#                     sources = [s.strip() for s in rag_response.split("Sources :")[1].split(",")]
-#                 else:
-#                     text_part = rag_response
-#                     sources = []
-
-#                 response = f"**Analyse de votre symptôme :**\n\n{text_part}"
-
-#                 if sources:
-#                     response += "\n\n**Sources officielles consultées** :\n"
-#                     for src in sources[:4]:
-#                         name = src.replace(".pdf", "").replace("_", " ").title()
-#                         response += f"• {name}\n"
-
-#                 response += "\n\nPour affiner le diagnostic et évaluer le niveau de risque, **quel est votre âge ?** (ex: 34 ans)"
-
-#                 # On passe à l'état suivant
-#                 self.state = "waiting_age"
-#                 return response
-
-#             except Exception as e:
-#                 print(f"Erreur RAG : {e}")
-#                 return "Je comprends que vous ressentez ce symptôme. Pour vous donner un diagnostic précis, **quel est votre âge ?**"
-
-#         # === 2. L'utilisateur répond à la question de l'âge ===
-#         if self.state == "waiting_age" and self.context['age'] is None:
-#             # Extraction simple de l'âge
-#             import re
-#             age_match = re.search(r'\b(\d{1,3})\b', msg)
-#             if age_match:
-#                 age = int(age_match.group(1))
-#                 if 0 < age < 120:
-#                     self.context['age'] = age
-#                     self.state = "diagnosed"
-
-#                     # === Lancement de l'analyse complète avec enhanced_predictor ===
-#                     try:
-#                         enhanced_result = enhanced_predictor.predict_with_full_context(
-#                             symptoms_text=self.context['symptom_text'],
-#                             detected_symptoms=self.context['detected_symptoms'],
-#                             symptoms_vector=None
-#                         )
-
-#                         # Construction de la réponse finale complète
-#                         lines = [
-#                             "="*70,
-#                             "DIAGNOSTIC COMPLET ET PERSONNALISÉ",
-#                             f"Âge : {age} ans",
-#                             "="*70,
-#                             "",
-#                             f"DIAGNOSTIC PRINCIPAL",
-#                             f"   • Maladie la plus probable : **{enhanced_result['final_diagnosis']}**",
-#                             f"   • Confiance globale : **{enhanced_result['confidence']}%**",
-#                             f"   • Urgence : **{enhanced_result['urgency_level'].upper()}**",
-#                             f"   • Score de risque : **{enhanced_result['risk_score']}/10**",
-#                             ""
-#                         ]
-
-#                         if enhanced_result['dataset_hypotheses']:
-#                             lines.append("AUTRES HYPOTHÈSES POSSIBLES")
-#                             for i, hyp in enumerate(enhanced_result['dataset_hypotheses'][:4], 1):
-#                                 lines.append(f"   {i}. {hyp['disease']} → {hyp['confidence']}%")
-#                             lines.append("")
-
-#                         if enhanced_result['ml_prediction']['available']:
-#                             ml = enhanced_result['ml_prediction']
-#                             lines.extend([
-#                                 "PRÉDICTION PAR L'IA",
-#                                 f"   • Modèle entraîné : **{ml['prediction']}** ({ml['confidence']}%)",
-#                                 ""
-#                             ])
-
-#                         lines.append("RECOMMANDATIONS PERSONNALISÉES")
-#                         for i, rec in enumerate(enhanced_result['all_recommendations'][:6], 1):
-#                             lines.append(f"   {i}. {rec}")
-
-#                         # Urgence finale
-#                         if enhanced_result['urgency_level'] == 'grave':
-#                             lines.append("\nURGENCE MÉDICALE – APPELEZ LE 15 IMMÉDIATEMENT")
-#                         elif enhanced_result['urgency_level'] == 'modéré':
-#                             lines.append("\nConsultez rapidement un médecin (24-48h)")
-
-#                         lines.extend([
-#                             "",
-#                             "="*70,
-#                             "Ce diagnostic combine :",
-#                             "• Vos symptômes + votre âge",
-#                             "• 698+ pathologies entraînées",
-#                             "• Documents officiels français (HAS, PNDS, etc.)",
-#                             "• Intelligence artificielle médicale",
-#                             "",
-#                             "RESTE INDICATIF – CONSULTEZ UN MÉDECIN",
-#                             "="*70,
-#                             "",
-#                             "Souhaitez-vous que je vous aide à prendre rendez-vous ou avez-vous d'autres symptômes ?"
-#                         ])
-
-#                         self.context['last_diagnosis'] = enhanced_result
-#                         return "\n".join(lines)
-
-#                     except Exception as e:
-#                         print(f"Erreur enhanced predictor : {e}")
-#                         return "Merci pour votre âge. Une erreur technique est survenue lors de l'analyse complète. Je vous recommande de consulter un médecin rapidement."
-
-#             else:
-#                 return "Je n’ai pas bien compris votre âge. Pouvez-vous me le redonner clairement ? (ex: 45 ans)"
-
-#         # === 3. Conversation déjà diagnostiquée (suivi) ===
-#         return "Avez-vous d’autres symptômes à signaler ou souhaitez-vous que je vous aide à prendre rendez-vous ?"
-
-#     def reset_conversation(self):
-#         self.context = {
-#             'conversation_history': [],
-#             'start_time': datetime.now(),
-#             'last_diagnosis': None,
-#             'symptom_text': '',
-#             'detected_symptoms': [],
-#             'age': None
-#         }
-#         self.state = "waiting_symptom"
-
-
-# src/chatbot/conversation_manager.py
-# VERSION 100% FONCTIONNELLE – AGE + DIAGNOSTIC COMPLET GARANTI
-
-
-"""
-src/chatbot/conversation_manager.py
-VERSION FINALE CORRIGÉE - RAG + Enhanced Predictor
-"""
-
 from datetime import datetime
 import re
 from src.chatbot.rag_medical import MedicalRAG
@@ -186,8 +17,134 @@ class ConversationManager:
             'last_diagnosis': None,
             'symptom_text': '',
             'detected_symptoms': [],
-            'age': None
+            'age': None,
+            'user_email': None,
+            'user_fullname': None
         }
+
+    def set_user_info(self, email, fullname):
+        """Définir les informations utilisateur pour le carnet médical"""
+        self.context['user_email'] = email
+        self.context['user_fullname'] = fullname
+        print(f"👤 Informations utilisateur définies: {fullname} ({email})")
+
+    def notify_medical_record_update(self):
+        """Notifier la mise à jour du carnet médical après un diagnostic"""
+        try:
+            if self.context['user_email'] and self.context['last_diagnosis']:
+                from main import notify_medical_record_update
+                notify_medical_record_update(self.context['user_email'])
+                print(f" Notification carnet envoyée pour {self.context['user_email']}")
+        except Exception as e:
+            print(f" Erreur notification carnet: {e}")
+
+    def save_conversation_with_diagnosis(self, user_message, bot_response, diagnosis_data=None):
+        """Sauvegarder une conversation avec diagnostic et notifier le carnet"""
+        try:
+            if not self.context['user_email']:
+                print(" Impossible de sauvegarder: email utilisateur manquant")
+                return
+            
+            from src.api.database import db
+            
+            db.save_message(
+                user_email=self.context['user_email'],
+                user_fullname=self.context['user_fullname'],
+                session_id=self._get_session_id(),
+                message=user_message,
+                is_user=True
+            )
+            
+            db.save_message(
+                user_email=self.context['user_email'],
+                user_fullname=self.context['user_fullname'],
+                session_id=self._get_session_id(),
+                message=bot_response,
+                is_user=False,
+                diagnosis_data=diagnosis_data
+            )
+            
+            if diagnosis_data and diagnosis_data.get('has_diagnosis', True):
+                self.notify_medical_record_update()
+                
+            print(f" Conversation sauvegardée pour {self.context['user_email']}")
+            
+        except Exception as e:
+            print(f" Erreur sauvegarde conversation: {e}")
+
+    def _get_session_id(self):
+        """Générer un ID de session basé sur le timestamp"""
+        return f"session_{int(datetime.now().timestamp())}"
+
+    def get_diagnosis_data(self):
+        """Récupérer les données de diagnostic formatées pour la sauvegarde"""
+        if not self.context['last_diagnosis']:
+            return None
+        
+        diag = self.context['last_diagnosis']
+        return {
+            'has_diagnosis': True,
+            'diagnosis': diag.get('final_diagnosis', 'Diagnostic en cours'),
+            'confidence': diag.get('confidence', 0),
+            'urgency_level': diag.get('urgency_level', 'Modéré'),
+            'risk_score': diag.get('risk_score', 0),
+            'top3': diag.get('dataset_hypotheses', [])[:3],
+            'recommendation': diag.get('all_recommendations', ['Consulter un médecin'])[0],
+            'symptoms': self.context['symptom_text'],
+            'age': self.context['age'],
+            'timestamp': datetime.now().isoformat()
+        }
+
+    # def _build_interactive_menu(self):
+    #     """Construire le menu interactif numéroté avec mise en forme spéciale"""
+    #     menu = [
+    #         "\n\n" + "🔷"*35,
+    #         "💬 **COMMENT PUIS-JE VOUS AIDER ?**",
+    #         "🔷"*35 + "\n",
+    #         "**Choisissez une option en tapant le numéro correspondant :**\n",
+    #         "**1️⃣ | Ajouter d'autres symptômes**",
+    #         "   → Décrivez de nouveaux symptômes pour une analyse complète\n",
+    #         "**2️⃣ | Prendre un rendez-vous médical**",
+    #         "   → Accédez à la page de prise de rendez-vous\n",
+    #         "**3️⃣ | Consulter mon carnet médical**",
+    #         "   → Voir l'historique complet de vos diagnostics\n",
+    #         "**4️⃣ | Poser des questions sur mon diagnostic**",
+    #         "   → Obtenez plus d'informations sur votre diagnostic actuel\n",
+    #         "**5️⃣ | Recommencer une nouvelle conversation**",
+    #         "   → Réinitialiser et repartir de zéro\n",
+    #         "**6️⃣ | Me déconnecter**",
+    #         "   → Quitter l'application en toute sécurité\n",
+    #         "🔷"*35,
+    #         "\n**⌨️ Tapez simplement le numéro (1, 2, 3, 4, 5 ou 6)**"
+    #     ]
+    #     return "\n".join(menu)
+    
+    def _build_interactive_menu(self):
+    
+        menu = [
+            "\n\n" + "🔷"*35,
+            " **COMMENT PUIS-JE VOUS AIDER ?**",
+            "🔷"*35 + "\n",
+            "**Choisissez une option en tapant le numéro correspondant :**\n",
+            "**1️⃣ | Ajouter d'autres symptômes**",
+            "   → Décrivez de nouveaux symptômes pour une analyse complète\n",
+            "**2️⃣ | Prendre un rendez-vous médical**",
+            "   → Accédez à la page de prise de rendez-vous\n",
+            "**3️⃣ | Consulter mon carnet médical**",
+            "   → Voir l'historique complet de vos diagnostics\n",
+            "**4️⃣ | Poser des questions sur mon diagnostic**",
+            "   → Obtenez plus d'informations sur votre diagnostic actuel\n",
+            "**5️⃣ | Recommencer une nouvelle conversation**",
+            "   → Réinitialiser et repartir de zéro\n",
+            "**6️⃣ | Trouver un hôpital proche de moi**",  #
+            "   → Géolocalisation des hôpitaux et centres de santé\n",  # 
+            "**7️⃣ | Me déconnecter**",  # 
+            "   → Quitter l'application en toute sécurité\n",
+            "🔷"*35,
+            "\n**⌨️ Tapez simplement le numéro (1, 2, 3, 4, 5, 6 ou 7)**"  # 
+        ]
+        return "\n".join(menu)
+
 
     def process_message(self, user_message: str) -> str:
         """Traiter le message de l'utilisateur selon l'état de la conversation"""
@@ -199,345 +156,513 @@ class ConversationManager:
         lower_msg = msg.lower()
         
         print(f"\n{'='*60}")
-        print(f"🔍 État actuel: {self.state}")
-        print(f"💬 Message user: {msg}")
-        print(f"🩺 Symptômes détectés: {self.context['detected_symptoms']}")
+        print(f" État actuel: {self.state}")
+        print(f" Message user: {msg}")
+        print(f" Symptômes détectés: {self.context['detected_symptoms']}")
         print(f"👤 Âge: {self.context['age']}")
         print(f"{'='*60}\n")
 
         # ==================== ÉTAT 1 : ATTENTE DES SYMPTÔMES ====================
         if self.state == "waiting_symptom":
-            print("📝 Traitement des symptômes...")
+            print(" Traitement des symptômes...")
             
-            # Sauvegarder le texte des symptômes
             self.context['symptom_text'] = msg
-            
-            # Extraire les mots clés (symptômes potentiels)
             words = [w.strip(".,!?") for w in lower_msg.replace(" et ", " ").split() if len(w) > 2]
             self.context['detected_symptoms'] = words
             
-            print(f"✅ Symptômes sauvegardés: {self.context['symptom_text']}")
-            print(f"✅ Mots-clés extraits: {self.context['detected_symptoms']}")
+            print(f" Symptômes sauvegardés: {self.context['symptom_text']}")
+            print(f" Mots-clés extraits: {self.context['detected_symptoms']}")
 
-            # Obtenir une réponse détaillée via RAG
             try:
-                print("🔍 Interrogation du RAG...")
+                print(" Interrogation du RAG...")
                 rag_response = rag.ask(msg)
                 
-                # Séparer le texte et les sources
-                if "Sources :" in rag_response:
-                    text_part = rag_response.split("Sources :")[0].strip()
-                    sources_text = rag_response.split("Sources :")[1].strip()
-                    sources = [s.strip() for s in sources_text.split(",")]
+                if rag_response and len(rag_response) > 50:
+                    if "Sources :" in rag_response:
+                        text_part = rag_response.split("Sources :")[0].strip()
+                        sources_text = rag_response.split("Sources :")[1].strip()
+                        sources = [s.strip() for s in sources_text.split(",")]
+                    else:
+                        text_part = rag_response
+                        sources = []
+
+                    print(f" RAG réponse obtenue (longueur: {len(text_part)} chars)")
+                    print(f" Sources trouvées: {len(sources)}")
+
+                    response = f" **Analyse de votre symptôme**\n\n{text_part}\n\n"
+
+                    if sources:
+                        response += "** Sources médicales consultées :**\n"
+                        for src in sources[:4]:
+                            clean = src.replace(".pdf", "").replace("_", " ").title()
+                            response += f"  • {clean}\n"
+                        response += "\n"
+
+                    response += " **Pour un diagnostic précis et personnalisé, quel est votre âge ?**\n"
+                    response += "_(Exemple: 34 ans ou simplement 34)_"
                 else:
-                    text_part = rag_response
-                    sources = []
-
-                print(f"✅ RAG réponse obtenue (longueur: {len(text_part)} chars)")
-                print(f"✅ Sources trouvées: {len(sources)}")
-
-                # Construire la réponse
-                response = f"📚 **Analyse de votre symptôme**\n\n{text_part}\n\n"
-
-                if sources:
-                    response += "**📄 Sources médicales consultées :**\n"
-                    for src in sources[:4]:
-                        clean = src.replace(".pdf", "").replace("_", " ").title()
-                        response += f"  • {clean}\n"
-                    response += "\n"
-
-                response += "🔬 **Pour un diagnostic précis et personnalisé, quel est votre âge ?**\n"
-                response += "_(Exemple: 34 ans ou simplement 34)_"
-
-                # IMPORTANT: Changer l'état
-                self.state = "waiting_age"
-                print(f"✅ État changé vers: {self.state}")
-
-                return response
+                    raise ValueError("Réponse RAG insuffisante")
 
             except Exception as e:
-                print(f"❌ Erreur RAG: {e}")
+                print(f" Erreur : {e}")
                 import traceback
                 traceback.print_exc()
                 
-                # En cas d'erreur, passer quand même à l'étape suivante
-                self.state = "waiting_age"
-                return (
-                    f"✅ J'ai bien noté vos symptômes : **{msg}**\n\n"
-                    f"🔬 **Quel est votre âge pour un diagnostic personnalisé ?**\n"
+                response = (
+                    f" **J'ai bien enregistré vos symptômes :** {msg}\n\n"
+                    f" Je vais analyser cela en détail pour vous fournir un diagnostic précis.\n\n"
+                    f" **Pour un diagnostic personnalisé et adapté, quel est votre âge ?**\n"
                     f"_(Exemple: 42 ans ou simplement 42)_"
                 )
+
+            try:
+                self.save_conversation_with_diagnosis(msg, response)
+            except Exception as save_err:
+                print(f" Erreur sauvegarde (non bloquante): {save_err}")
+
+            self.state = "waiting_age"
+            print(f" État changé vers: {self.state}")
+
+            return response
 
         # ==================== ÉTAT 2 : ATTENTE DE L'ÂGE ====================
         elif self.state == "waiting_age":
             print("👤 Traitement de l'âge...")
             
-            # Chercher un nombre dans le message
             age_match = re.search(r'\b(\d{1,3})\b', msg)
             
             if age_match:
                 age = int(age_match.group(1))
-                print(f"🔍 Âge détecté: {age}")
+                print(f" Âge détecté: {age}")
                 
-                # Valider l'âge
                 if 1 <= age <= 120:
                     self.context['age'] = age
-                    print(f"✅ Âge validé et sauvegardé: {age}")
+                    print(f" Âge validé et sauvegardé: {age}")
                     
-                    # LANCER LE DIAGNOSTIC COMPLET
-                    print("\n🚀 LANCEMENT DU DIAGNOSTIC COMPLET...")
+                    print("\n LANCEMENT DU DIAGNOSTIC COMPLET...")
                     print(f"   Symptômes: {self.context['symptom_text']}")
                     print(f"   Âge: {age} ans")
                     
                     try:
-                        # Appeler le prédicteur intelligent
                         result = enhanced_predictor.predict_with_full_context(
                             symptoms_text=self.context['symptom_text'],
                             detected_symptoms=self.context['detected_symptoms'],
                             symptoms_vector=None
                         )
                         
-                        print("✅ Prédiction obtenue !")
+                        print(" Prédiction obtenue !")
                         print(f"   Diagnostic: {result['final_diagnosis']}")
                         print(f"   Confiance: {result['confidence']}%")
                         print(f"   Urgence: {result['urgency_level']}")
                         
-                        # Sauvegarder le diagnostic
                         self.context['last_diagnosis'] = result
                         
-                        # Changer l'état
+                        # Construire la réponse avec le menu interactif
+                        response = self._build_full_diagnosis_response(result, age)
+                        response += self._build_interactive_menu()
+                        
                         self.state = "diagnosed"
-                        print(f"✅ État changé vers: {self.state}")
+                        print(f" État changé vers: {self.state}")
                         
-                        # Construire la réponse complète
-                        lines = [
-                            "\n" + "="*70,
-                            "🏥 DIAGNOSTIC MÉDICAL COMPLET ET PERSONNALISÉ",
-                            "="*70,
-                            f"\n👤 **Informations patient**",
-                            f"   • Âge : {age} ans",
-                            f"   • Symptômes : {self.context['symptom_text']}",
-                            "",
-                            "="*70,
-                            "📊 DIAGNOSTIC PRINCIPAL",
-                            "="*70,
-                            f"🏥 **Maladie la plus probable : {result['final_diagnosis']}**",
-                            f"📈 **Niveau de confiance : {result['confidence']}%**",
-                            f"🚨 **Niveau d'urgence : {result['urgency_level'].upper()}**",
-                            f"⚠️ **Score de risque : {result['risk_score']}/10**",
-                            ""
-                        ]
-
-                        # Hypothèses alternatives (Datasets PKL)
-                        if result.get('dataset_hypotheses') and len(result['dataset_hypotheses']) > 0:
-                            lines.extend([
-                                "="*70,
-                                "🧬 AUTRES HYPOTHÈSES POSSIBLES (Données médicales)",
-                                "="*70
-                            ])
-                            
-                            for i, hyp in enumerate(result['dataset_hypotheses'][:5], 1):
-                                lines.append(
-                                    f"{i}. **{hyp['disease']}** → Confiance: {hyp['confidence']}% "
-                                    f"({hyp['matching_symptoms']}/{hyp['total_symptoms']} symptômes)"
-                                )
-                            lines.append("")
-
-                        # Prédiction ML
-                        if result.get('ml_prediction', {}).get('available'):
-                            ml = result['ml_prediction']
-                            lines.extend([
-                                "="*70,
-                                "🤖 PRÉDICTION PAR INTELLIGENCE ARTIFICIELLE",
-                                "="*70,
-                                f"🔬 **Modèle ML prédit : {ml['prediction']}**",
-                                f"📊 **Confiance du modèle : {ml['confidence']}%**",
-                                ""
-                            ])
-
-                        # Contexte RAG
-                        if result.get('rag_context', {}).get('available'):
-                            rag_ctx = result['rag_context']
-                            lines.extend([
-                                "="*70,
-                                "📚 CONTEXTE MÉDICAL (Documents officiels)",
-                                "="*70
-                            ])
-                            
-                            context_text = rag_ctx['context']
-                            if len(context_text) > 400:
-                                context_text = context_text[:400] + "..."
-                            
-                            lines.append(context_text)
-                            
-                            if rag_ctx.get('sources'):
-                                lines.append("\n📄 **Sources consultées :**")
-                                for src in rag_ctx['sources'][:3]:
-                                    lines.append(f"   • {src}")
-                            lines.append("")
-
-                        # Recommandations
-                        lines.extend([
-                            "="*70,
-                            "💡 RECOMMANDATIONS MÉDICALES",
-                            "="*70
-                        ])
+                        try:
+                            diagnosis_data = self.get_diagnosis_data()
+                            self.save_conversation_with_diagnosis(msg, response, diagnosis_data)
+                        except Exception as save_err:
+                            print(f" Erreur sauvegarde diagnostic (non bloquante): {save_err}")
                         
-                        for i, rec in enumerate(result['all_recommendations'][:6], 1):
-                            lines.append(f"{i}. {rec}")
-                        
-                        lines.append("")
-
-                        # Avertissement selon l'urgence
-                        if result['urgency_level'] == 'grave':
-                            lines.extend([
-                                "="*70,
-                                "🚨 URGENCE MÉDICALE DÉTECTÉE",
-                                "="*70,
-                                "⚠️ **APPELEZ IMMÉDIATEMENT LE 15 OU LE 112**",
-                                "⚠️ **OU RENDEZ-VOUS AUX URGENCES LES PLUS PROCHES**",
-                                "="*70,
-                                ""
-                            ])
-                        elif result['urgency_level'] == 'modéré':
-                            lines.extend([
-                                "="*70,
-                                "⚠️ CONSULTATION RECOMMANDÉE",
-                                "="*70,
-                                "Il est recommandé de consulter un médecin dans les 24-48 heures.",
-                                "="*70,
-                                ""
-                            ])
-                        else:
-                            lines.extend([
-                                "="*70,
-                                "✅ SITUATION GÉRABLE",
-                                "="*70,
-                                "La situation semble gérable. Surveillez l'évolution de vos symptômes.",
-                                "="*70,
-                                ""
-                            ])
-
-                        # Footer
-                        lines.extend([
-                            "="*70,
-                            "ℹ️ INFORMATIONS SUR CE DIAGNOSTIC",
-                            "="*70,
-                            "Ce diagnostic complet est basé sur :",
-                            "  • Vos symptômes + votre âge",
-                            "  • 698+ pathologies dans notre base de données",
-                            "  • Documents médicaux officiels (HAS, PNDS, etc.)",
-                            "  • Intelligence artificielle médicale avancée",
-                            "  • Algorithmes de prédiction validés",
-                            "",
-                            "⚠️ **IMPORTANT : Ce diagnostic reste INDICATIF**",
-                            "⚠️ **Seul un médecin peut établir un diagnostic officiel**",
-                            "="*70,
-                            "",
-                            "💬 **Avez-vous d'autres symptômes à ajouter ?**",
-                            "📅 **Voulez-vous prendre un rendez-vous médical ?**",
-                            ""
-                        ])
-
-                        return "\n".join(lines)
+                        return response
 
                     except Exception as e:
-                        print(f"❌ ERREUR lors du diagnostic: {e}")
+                        print(f" ERREUR lors du diagnostic: {e}")
                         import traceback
                         traceback.print_exc()
                         
                         self.state = "diagnosed"
                         
-                        return (
-                            f"✅ Merci ! Vous avez {age} ans.\n\n"
-                            f"❌ **Une erreur est survenue lors du diagnostic complet.**\n\n"
-                            f"🩺 Symptômes enregistrés : {self.context['symptom_text']}\n"
+                        response = (
+                            f" Merci ! Vous avez {age} ans.\n\n"
+                            f" **Une erreur est survenue lors du diagnostic complet.**\n\n"
+                            f" Symptômes enregistrés : {self.context['symptom_text']}\n"
                             f"👤 Âge : {age} ans\n\n"
-                            f"💡 Je vous recommande de consulter un médecin rapidement pour un examen approfondi.\n\n"
-                            f"📞 En cas d'urgence, appelez le 15 ou le 112."
+                            f" Je vous recommande de consulter un médecin rapidement.\n\n"
+                            f" En cas d'urgence, appelez le 15 ou le 18."
                         )
+                        response += self._build_interactive_menu()
+                        
+                        try:
+                            self.save_conversation_with_diagnosis(msg, response)
+                        except Exception as save_err:
+                            print(f" Erreur sauvegarde (non bloquante): {save_err}")
+                        
+                        return response
                 else:
-                    print(f"❌ Âge invalide: {age}")
-                    return (
-                        f"⚠️ L'âge **{age}** ne semble pas valide.\n\n"
+                    print(f" Âge invalide: {age}")
+                    response = (
+                        f" L'âge **{age}** ne semble pas valide.\n\n"
                         f"Veuillez entrer un âge entre 1 et 120 ans.\n"
                         f"_(Exemple: 35 ans ou simplement 35)_"
                     )
+                    
+                    try:
+                        self.save_conversation_with_diagnosis(msg, response)
+                    except Exception as save_err:
+                        print(f" Erreur sauvegarde (non bloquante): {save_err}")
+                    
+                    return response
             else:
-                print("❌ Aucun nombre détecté dans le message")
-                return (
-                    "❓ Je n'ai pas compris votre âge.\n\n"
+                print(" Aucun nombre détecté dans le message")
+                response = (
+                    " Je n'ai pas compris votre âge.\n\n"
                     "Pouvez-vous me le donner clairement ?\n"
                     "_(Exemple: 42 ans ou simplement 42)_"
                 )
+                
+                try:
+                    self.save_conversation_with_diagnosis(msg, response)
+                except Exception as save_err:
+                    print(f" Erreur sauvegarde (non bloquante): {save_err}")
+                
+                return response
 
-        # ==================== ÉTAT 3 : DÉJÀ DIAGNOSTIQUÉ ====================
+        # ==================== ÉTAT 3 : DÉJÀ DIAGNOSTIQUÉ - GESTION DU MENU ====================
         elif self.state == "diagnosed":
-            print("✅ Utilisateur déjà diagnostiqué")
+            print(" Utilisateur déjà diagnostiqué - Traitement du menu")
             
-            # Vérifier si l'utilisateur veut ajouter des symptômes
-            if any(word in lower_msg for word in ['oui', 'autre', 'aussi', 'encore', 'plus', 'symptôme']):
-                # Reset pour nouvelle analyse
+            # Détection du choix du menu par numéro
+            if msg in ['1', '01', 'un', 'une'] or 'option 1' in lower_msg or 'choix 1' in lower_msg:
+                # OPTION 1 : Ajouter d'autres symptômes
+                response = (
+                    " **Parfait ! Nouvelle analyse en cours...**\n\n"
+                    " Décrivez-moi vos nouveaux symptômes en détail.\n"
+                    "Je vais effectuer une analyse complète."
+                )
+                
+                try:
+                    self.save_conversation_with_diagnosis(msg, response)
+                except Exception as save_err:
+                    print(f" Erreur sauvegarde (non bloquante): {save_err}")
+                
                 print("🔄 Redémarrage de l'analyse...")
                 self.reset_conversation()
-                return (
-                    "✅ D'accord ! Décrivez-moi vos nouveaux symptômes.\n\n"
-                    "Je vais effectuer une nouvelle analyse complète."
-                )
+                return response
             
-            # Vérifier si l'utilisateur veut prendre RDV
-            elif any(word in lower_msg for word in ['rendez-vous', 'rdv', 'consulter', 'médecin', 'docteur']):
-                return (
-                    "📅 **Prise de rendez-vous**\n\n"
-                    "Je peux vous aider à prendre rendez-vous avec un médecin.\n\n"
-                    "Cliquez sur le bouton **'Prendre rendez-vous'** en haut de la page.\n\n"
-                    "Vous pourrez choisir :\n"
-                    "  • L'hôpital\n"
-                    "  • Le type de consultation\n"
-                    "  • La date et l'heure\n"
+            elif msg in ['2', '02', 'deux'] or 'option 2' in lower_msg or 'choix 2' in lower_msg:
+                # OPTION 2 : Prendre rendez-vous
+                response = (
+                    " **REDIRECTION VERS LA PRISE DE RENDEZ-VOUS**\n\n"
+                    "🔗 Vous allez être redirigé vers la page de prise de rendez-vous...\n\n"
+                    "**Sur cette page, vous pourrez :**\n"
+                    "  • Choisir votre hôpital\n"
+                    "  • Sélectionner le type de consultation\n"
+                    "  • Choisir la date et l'heure\n"
+                    "  • Confirmer votre rendez-vous\n\n"
+                    " Votre carnet médical sera automatiquement mis à jour !\n\n"
+                    "**🔗 REDIRECT:/rendezvous**"
                 )
+                
+                try:
+                    self.save_conversation_with_diagnosis(msg, response)
+                except Exception as save_err:
+                    print(f" Erreur sauvegarde (non bloquante): {save_err}")
+                
+                return response
             
-            # Répondre aux questions sur le diagnostic
-            elif '?' in msg or any(word in lower_msg for word in ['pourquoi', 'comment', 'quoi', 'quel', 'question']):
+            elif msg in ['3', '03', 'trois'] or 'option 3' in lower_msg or 'choix 3' in lower_msg:
+                # OPTION 3 : Consulter le carnet médical
+                response = (
+                    " **REDIRECTION VERS VOTRE CARNET MÉDICAL**\n\n"
+                    "🔗 Vous allez être redirigé vers votre carnet médical numérique...\n\n"
+                    "**Vous y trouverez :**\n"
+                    "  • Tous vos diagnostics et analyses\n"
+                    "  • Votre historique de rendez-vous\n"
+                    "  • Les recommandations médicales\n"
+                    "  • Vos statistiques de santé\n"
+                    "  • Possibilité de télécharger en PDF\n\n"
+                     "**🔗 REDIRECT:/carnet**"
+                )
+                
+                try:
+                    self.save_conversation_with_diagnosis(msg, response)
+                except Exception as save_err:
+                    print(f" Erreur sauvegarde (non bloquante): {save_err}")
+                
+                return response
+            
+            elif msg in ['4', '04', 'quatre'] or 'option 4' in lower_msg or 'choix 4' in lower_msg:
+                # OPTION 4 : Questions sur le diagnostic
                 if self.context['last_diagnosis']:
                     diag = self.context['last_diagnosis']
-                    return (
-                        f"📊 **Rappel de votre diagnostic**\n\n"
-                        f"🏥 Maladie : **{diag['final_diagnosis']}**\n"
-                        f"📈 Confiance : {diag['confidence']}%\n"
-                        f"🚨 Urgence : {diag['urgency_level']}\n"
-                        f"⚠️ Risque : {diag['risk_score']}/10\n\n"
-                        f"💡 **Recommandations principales :**\n"
-                    ) + "\n".join([f"  {i}. {rec}" for i, rec in enumerate(diag['all_recommendations'][:3], 1)]) + (
-                        f"\n\n❓ **Avez-vous une question spécifique sur ce diagnostic ?**"
+                    response = (
+                        " **RAPPEL DE VOTRE DIAGNOSTIC DÉTAILLÉ**\n\n"
+                        "="*50 + "\n"
+                        f" **Maladie diagnostiquée :** {diag['final_diagnosis']}\n"
+                        f" **Niveau de confiance :** {diag['confidence']}%\n"
+                        f" **Niveau d'urgence :** {diag['urgency_level'].upper()}\n"
+                        f" **Score de risque :** {diag['risk_score']}/10\n\n"
+                        " **Recommandations principales :**\n"
+                    )
+                    
+                    for i, rec in enumerate(diag['all_recommendations'][:3], 1):
+                        response += f"  {i}. {rec}\n"
+                    
+                    response += (
+                        "\n" + "="*50 + "\n\n"
+                        " **Posez-moi vos questions sur ce diagnostic**\n"
+                        "Je suis là pour vous aider à mieux comprendre."
                     )
                 else:
-                    return "Je n'ai pas de diagnostic en mémoire. Voulez-vous recommencer une analyse ?"
+                    response = (
+                        " Je n'ai pas de diagnostic en mémoire.\n\n"
+                        "Voulez-vous recommencer une analyse ?"
+                    )
+                
+                try:
+                    self.save_conversation_with_diagnosis(msg, response)
+                except Exception as save_err:
+                    print(f" Erreur sauvegarde (non bloquante): {save_err}")
+                
+                return response
             
-            # Message par défaut
-            else:
-                return (
-                    "💬 **Comment puis-je vous aider ?**\n\n"
-                    "Vous pouvez :\n"
-                    "  • Ajouter d'autres symptômes pour une nouvelle analyse\n"
-                    "  • Prendre un rendez-vous médical\n"
-                    "  • Poser des questions sur votre diagnostic\n"
-                    "  • Recommencer une conversation\n\n"
-                    "Que souhaitez-vous faire ?"
+            elif msg in ['5', '05', 'cinq'] or 'option 5' in lower_msg or 'choix 5' in lower_msg:
+                # OPTION 5 : Recommencer conversation
+                response = (
+                    "🔄 **CONVERSATION RÉINITIALISÉE**\n\n"
+                    " Nous repartons de zéro !\n\n"
+                    " Décrivez-moi vos symptômes pour commencer une nouvelle analyse complète."
                 )
+                
+                try:
+                    self.save_conversation_with_diagnosis(msg, response)
+                except Exception as save_err:
+                    print(f" Erreur sauvegarde (non bloquante): {save_err}")
+                
+                print("🔄 Réinitialisation complète de la conversation...")
+                self.reset_conversation()
+                return response
+            
+            # elif msg in ['6', '06', 'six'] or 'option 6' in lower_msg or 'choix 6' in lower_msg:
+            #     # OPTION 6 : Déconnexion
+            #     response = (
+            #         "👋 **DÉCONNEXION EN COURS**\n\n"
+            #         "✅ Merci d'avoir utilisé MediCare AI !\n\n"
+            #         "🔐 Vous allez être déconnecté en toute sécurité...\n\n"
+            #         "💙 Prenez soin de vous et n'hésitez pas à revenir !\n\n"
+            #         "**🔗REDIRECT:/logout**"
+            #     )
+                
+            #     try:
+            #         self.save_conversation_with_diagnosis(msg, response)
+            #     except Exception as save_err:
+            #         print(f"⚠️ Erreur sauvegarde (non bloquante): {save_err}")
+                
+            #     return response
+            elif msg in ['6', '06', 'six'] or 'option 6' in lower_msg or 'choix 6' in lower_msg:
+    # OPTION 6 : Géolocalisation (NOUVELLE)
+                response = (
+                    "🗺️ **REDIRECTION VERS LA GÉOLOCALISATION**\n\n"
+                    "🔗 Vous allez être redirigé vers la carte des hôpitaux...\n\n"
+                    "**Vous pourrez :**\n"
+                    "  • Voir votre position actuelle\n"
+                    "  • Trouver les hôpitaux à proximité\n"
+                    "  • Obtenir les itinéraires\n"
+                    "  • Voir les infos de contact\n\n"
+                    " Activation de la géolocalisation...\n\n"
+                    "**🔗 REDIRECT:/localisation**"
+                )
+                
+                try:
+                    self.save_conversation_with_diagnosis(msg, response)
+                except Exception as save_err:
+                    print(f" Erreur sauvegarde (non bloquante): {save_err}")
+                
+                return response
 
-        # État inconnu (ne devrait pas arriver)
+            elif msg in ['7', '07', 'sept'] or 'option 7' in lower_msg or 'choix 7' in lower_msg:
+                # OPTION 7 : Déconnexion (ANCIENNEMENT OPTION 6)
+                response = (
+                    " **DÉCONNEXION EN COURS**\n\n"
+                    " Merci d'avoir utilisé MediCare AI !\n\n"
+                    " Vous allez être déconnecté en toute sécurité...\n\n"
+                    " Prenez soin de vous et n'hésitez pas à revenir !\n\n"
+                    "**🔗 REDIRECT:/logout**"
+                )
+                
+                try:
+                    self.save_conversation_with_diagnosis(msg, response)
+                except Exception as save_err:
+                    print(f" Erreur sauvegarde (non bloquante): {save_err}")
+                
+                return response
+                        
+            
+            # Gestion des mots-clés (anciennes options sans numéro)
+            elif any(word in lower_msg for word in ['symptôme', 'autre', 'nouveau']):
+                response = (
+                    " **Nouvelle analyse en cours...**\n\n"
+                    " Décrivez-moi vos symptômes."
+                )
+                try:
+                    self.save_conversation_with_diagnosis(msg, response)
+                except:
+                    pass
+                self.reset_conversation()
+                return response
+            
+            elif '?' in msg or any(word in lower_msg for word in ['pourquoi', 'comment', 'question']):
+                if self.context['last_diagnosis']:
+                    diag = self.context['last_diagnosis']
+                    response = f" **Rappel :** {diag['final_diagnosis']} (Confiance: {diag['confidence']}%)\n\nQue voulez-vous savoir ?"
+                else:
+                    response = "Je n'ai pas de diagnostic. Tapez **5** pour recommencer."
+                
+                try:
+                    self.save_conversation_with_diagnosis(msg, response)
+                except:
+                    pass
+                return response
+            
+            # Message par défaut si aucune option reconnue
+            else:
+                response = (
+                    " **Je n'ai pas compris votre choix.**\n\n"
+                    + self._build_interactive_menu()
+                )
+                
+                try:
+                    self.save_conversation_with_diagnosis(msg, response)
+                except Exception as save_err:
+                    print(f" Erreur sauvegarde (non bloquante): {save_err}")
+                
+                return response
+
+        # État inconnu
         else:
-            print(f"⚠️ État inconnu: {self.state}")
-            self.reset_conversation()
-            return (
-                "⚠️ Une erreur s'est produite. La conversation a été réinitialisée.\n\n"
+            print(f" État inconnu: {self.state}")
+            response = (
+                " Une erreur s'est produite. La conversation a été réinitialisée.\n\n"
                 "Veuillez décrire vos symptômes pour commencer."
             )
+            
+            try:
+                self.save_conversation_with_diagnosis(msg, response)
+            except Exception as save_err:
+                print(f" Erreur sauvegarde (non bloquante): {save_err}")
+            
+            self.reset_conversation()
+            return response
+
+    def _build_full_diagnosis_response(self, result, age):
+        """Construire la réponse complète du diagnostic"""
+        lines = [
+            "\n" + "="*70,
+            " DIAGNOSTIC MÉDICAL COMPLET ET PERSONNALISÉ",
+            "="*70,
+            f"\n👤 **Informations patient**",
+            f"   • Âge : {age} ans",
+            f"   • Symptômes : {self.context['symptom_text']}",
+            "",
+            "="*70,
+            " DIAGNOSTIC PRINCIPAL",
+            "="*70,
+            f" **Maladie la plus probable : {result['final_diagnosis']}**",
+            f" **Niveau de confiance : {result['confidence']}%**",
+            f" **Niveau d'urgence : {result['urgency_level'].upper()}**",
+            f" **Score de risque : {result['risk_score']}/10**",
+            ""
+        ]
+
+        if result.get('dataset_hypotheses') and len(result['dataset_hypotheses']) > 0:
+            lines.extend([
+                "="*70,
+                "🧬 AUTRES HYPOTHÈSES POSSIBLES",
+                "="*70
+            ])
+            for i, hyp in enumerate(result['dataset_hypotheses'][:5], 1):
+                lines.append(
+                    f"{i}. **{hyp['disease']}** → {hyp['confidence']}% "
+                    f"({hyp['matching_symptoms']}/{hyp['total_symptoms']} symptômes)"
+                )
+            lines.append("")
+
+        if result.get('ml_prediction', {}).get('available'):
+            ml = result['ml_prediction']
+            lines.extend([
+                "="*70,
+                "🤖 PRÉDICTION IA",
+                "="*70,
+                f" **Modèle ML : {ml['prediction']}**",
+                f" **Confiance : {ml['confidence']}%**",
+                ""
+            ])
+
+        if result.get('rag_context', {}).get('available'):
+            rag_ctx = result['rag_context']
+            lines.extend([
+                "="*70,
+                " CONTEXTE MÉDICAL",
+                "="*70
+            ])
+            context_text = rag_ctx['context'][:400] + "..." if len(rag_ctx['context']) > 400 else rag_ctx['context']
+            lines.append(context_text)
+            if rag_ctx.get('sources'):
+                lines.append("\n **Sources :**")
+                for src in rag_ctx['sources'][:3]:
+                    lines.append(f"   • {src}")
+            lines.append("")
+
+        lines.extend([
+            "="*70,
+            " RECOMMANDATIONS MÉDICALES",
+            "="*70
+        ])
+        for i, rec in enumerate(result['all_recommendations'][:6], 1):
+            lines.append(f"{i}. {rec}")
+        lines.append("")
+
+        if result['urgency_level'] == 'grave':
+            lines.extend([
+                "="*70,
+                " URGENCE MÉDICALE",
+                "="*70,
+                " **APPELEZ LE 15 OU LE 112 IMMÉDIATEMENT**",
+                "="*70,
+                ""
+            ])
+        elif result['urgency_level'] == 'modéré':
+            lines.extend([
+                "="*70,
+                " CONSULTATION RECOMMANDÉE SOUS 24-48H",
+                "="*70,
+                ""
+            ])
+        else:
+            lines.extend([
+                "="*70,
+                " SITUATION GÉRABLE - SURVEILLANCE RECOMMANDÉE",
+                "="*70,
+                ""
+            ])
+
+        lines.extend([
+            "="*70,
+            " CARNET MÉDICAL MIS À JOUR",
+            "="*70,
+            " Ce diagnostic a été sauvegardé",
+            "",
+            " **Ce diagnostic reste INDICATIF**",
+            " **Seul un médecin peut poser un diagnostic officiel**",
+            "="*70,
+            ""
+        ])
+
+        return "\n".join(lines)
 
     def reset_conversation(self):
-        """Réinitialiser la conversation"""
+        """Réinitialiser la conversation en conservant les infos utilisateur"""
         print("\n🔄 Réinitialisation de la conversation...")
+        
+        user_email = self.context.get('user_email')
+        user_fullname = self.context.get('user_fullname')
         
         self.context = {
             'conversation_history': [],
@@ -545,8 +670,21 @@ class ConversationManager:
             'last_diagnosis': None,
             'symptom_text': '',
             'detected_symptoms': [],
-            'age': None
+            'age': None,
+            'user_email': user_email,
+            'user_fullname': user_fullname
         }
         self.state = "waiting_symptom"
         
-        print("✅ Conversation réinitialisée\n")
+        print(" Conversation réinitialisée\n")
+
+    def get_conversation_summary(self):
+        """Obtenir un résumé de la conversation"""
+        return {
+            'state': self.state,
+            'symptoms': self.context['symptom_text'],
+            'age': self.context['age'],
+            'diagnosis': self.context['last_diagnosis'],
+            'timestamp': self.context['start_time'].isoformat(),
+            'duration_minutes': (datetime.now() - self.context['start_time']).total_seconds() / 60
+        }

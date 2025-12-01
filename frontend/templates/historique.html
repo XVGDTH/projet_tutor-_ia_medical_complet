@@ -547,7 +547,7 @@
                     elements.noSessions.style.display = 'block';
                 }
             } catch (error) {
-                console.error('❌ Erreur:', error);
+                console.error(' Erreur:', error);
                 elements.loadingArea.innerHTML = '<p style="color: #ff6b6b; font-weight: 600;">❌ Erreur de chargement</p>';
             }
         }
@@ -642,7 +642,7 @@
             }
 
             try {
-                console.log('🗑️ Suppression session:', sessionId);
+                console.log(' Suppression session:', sessionId);
                 
                 const response = await fetch(`/api/history/session/${sessionId}`, {
                     method: 'DELETE',
@@ -652,14 +652,14 @@
                 const data = await response.json();
 
                 if (data.success) {
-                    console.log('✅ Session supprimée');
+                    console.log(' Session supprimée');
                     alert('Conversation supprimée avec succès');
                     loadSessions(); // Recharger la liste
                 } else {
                     alert('Erreur: ' + data.error);
                 }
             } catch (error) {
-                console.error('❌ Erreur:', error);
+                console.error(' Erreur:', error);
                 alert('Erreur lors de la suppression');
             }
         }

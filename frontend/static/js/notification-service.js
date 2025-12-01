@@ -376,14 +376,14 @@ class NotificationService {
                     </h3>
                     <p class="snackbar-message">${notif.message}</p>
                     <div class="snackbar-details">
-                        <i class="fas fa-hospital"></i>
+                        <i class=""></i>
                         <span><strong>Hôpital:</strong> ${notif.appointment.hospital}</span>
                         
-                        <i class="fas fa-notes-medical"></i>
+                        <i class=""></i>
                         <span><strong>Motif:</strong> ${notif.appointment.disease_type}</span>
                         
                         ${notif.appointment.doctor ? `
-                            <i class="fas fa-user-md"></i>
+                            <i class=""></i>
                             <span><strong>Médecin:</strong> Dr. ${notif.appointment.doctor}</span>
                         ` : ''}
                     </div>
@@ -456,7 +456,7 @@ class NotificationService {
     }
     
     start() {
-        console.log('🔔 Service de notifications démarré (vérification toutes les 3 minutes)');
+        console.log(' Service de notifications démarré (vérification toutes les 3 minutes)');
         
         // Demander permission pour les notifications navigateur
         if ('Notification' in window && Notification.permission === 'default') {
@@ -476,7 +476,7 @@ class NotificationService {
         if (this.intervalId) {
             clearInterval(this.intervalId);
             this.intervalId = null;
-            console.log('🔕 Service de notifications arrêté');
+            console.log(' Service de notifications arrêté');
         }
         
         // Fermer tous les snackbars actifs

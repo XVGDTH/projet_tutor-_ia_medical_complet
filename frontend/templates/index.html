@@ -255,81 +255,411 @@
             <h1>MediCare AI</h1>
         </div>
         
-        <!-- Section Profile à ajouter ICI -->
+        <!-- Section Profile -->
         <div class="profile-section">
-            <span class="user-email-display" id="userEmailDisplay"></span>
+            <!-- BOUTON CARNET MÉDICAL -->
+            <a href="/carnet" class="carnet-button" id="carnetButton" title="Mon Carnet Médical">
+                <i class="fas fa-file-medical"></i>
+                <span class="carnet-text" data-i18n="mon_carnet">Mon Carnet</span>
+            </a>
             
-            <div class="profile-button" id="profileButton">
-                <div class="profile-avatar" id="profileAvatar">
-                    <!-- L'initiale ou la photo sera insérée ici -->
-                </div>
+            <div class="profile-container">
+                <!-- Email affiché EN DESSOUS -->
+                <div class="user-email-display" id="userEmailDisplay"></div>
                 
-                <!-- Menu déroulant -->
-                <div class="profile-dropdown" id="profileDropdown">
-                    <div class="dropdown-header">
-                        <div class="avatar-placeholder" id="dropdownAvatar">
-                            <!-- Initiale ou photo -->
+                <div class="profile-button" id="profileButton">
+                    <div class="profile-avatar" id="profileAvatar">
+                        <!-- L'initiale ou la photo sera insérée ici -->
+                    </div>
+                    
+                    <!-- Menu déroulant -->
+                    <div class="profile-dropdown" id="profileDropdown">
+                        <div class="dropdown-header">
+                            <div class="avatar-placeholder" id="dropdownAvatar">
+                                <!-- Initiale ou photo -->
+                            </div>
+                            <h3 id="dropdownName">Nom Utilisateur</h3>
+                            <p id="dropdownEmail">email@example.com</p>
                         </div>
-                        <h3 id="dropdownName">Nom Utilisateur</h3>
-                        <p id="dropdownEmail">email@example.com</p>
-                    </div>
-                    
-                    <div class="dropdown-menu">
-                        <a href="/profile" class="dropdown-item">
-                            <i class="fas fa-user-circle"></i>
-                            <span data-i18n="mon_profil">Mon Profil</span>
-                        </a>
                         
-                        <a href="/rendezvous" class="dropdown-item">
-                            <i class="fas fa-calendar-check"></i>
-                            <span data-i18n="mes_rdv">Mes Rendez-vous</span>
-                        </a>
+                        <div class="dropdown-menu">
+                            <a href="/profile" class="dropdown-item">
+                                <i class="fas fa-user-circle"></i>
+                                <span data-i18n="mon_profil">Mon Profil</span>
+                            </a>
+                            
+                            <a href="/rendezvous" class="dropdown-item">
+                                <i class="fas fa-calendar-check"></i>
+                                <span data-i18n="mes_rdv">Mes Rendez-vous</span>
+                            </a>
+                            
+                            <a href="/carnet" class="dropdown-item">
+                                <i class="fas fa-file-medical"></i>
+                                <span data-i18n="mon_carnet">Mon Carnet Médical</span>
+                            </a>
+                            
+                            <a href="/notifications" class="dropdown-item">
+                                <i class="fas fa-bell"></i>
+                                <span data-i18n="notifications">Notifications</span>
+                            </a>
+                            
+                            <a href="/urgence" class="dropdown-item">
+                                <i class="fas fa-ambulance"></i>
+                                <span data-i18n="urgence">Urgence</span>
+                            </a>
+                            
+                            <a href="/appeler-docteur" class="dropdown-item">
+                                <i class="fas fa-phone-alt"></i>
+                                <span data-i18n="appeler_docteur">Appeler un Docteur</span>
+                            </a>
+                            
+                            <a href="/dashboard" class="dropdown-item">
+                                <i class="fas fa-chart-line"></i>
+                                <span data-i18n="dashboard">Dashboard</span>
+                            </a>
+                            
+                            <a href="/historique" class="dropdown-item">
+                                <i class="fas fa-history"></i>
+                                <span data-i18n="historique">Historique</span>
+                            </a>
+                            
+                            <a href="/logout" class="dropdown-item logout-btn">
+                                <i class="fas fa-sign-out-alt"></i>
+                                <span data-i18n="deconnexion">Déconnexion</span>
+                            </a>
+                        </div>
                         
-                        <a href="/notifications" class="dropdown-item">
-                            <i class="fas fa-bell"></i>
-                            <span data-i18n="notifications">Notifications</span>
-                        </a>
-                        
-                        <a href="/urgence" class="dropdown-item">
-                            <i class="fas fa-ambulance"></i>
-                            <span data-i18n="urgence">Urgence</span>
-                        </a>
-                        
-                        <a href="/appeler-docteur" class="dropdown-item">
-                            <i class="fas fa-phone-alt"></i>
-                            <span data-i18n="appeler_docteur">Appeler un Docteur</span>
-                        </a>
-                        
-                        <a href="/dashboard" class="dropdown-item">
-                            <i class="fas fa-chart-line"></i>
-                            <span data-i18n="dashboard">Dashboard</span>
-                        </a>
-                        
-                        <a href="/historique" class="dropdown-item">
-                            <i class="fas fa-history"></i>
-                            <span data-i18n="historique">Historique</span>
-                        </a>
-                        
-                        <a href="/logout" class="dropdown-item logout-btn">
-    <i class="fas fa-sign-out-alt"></i>
-    <span data-i18n="deconnexion">Déconnexion</span>
-</a>
-                    </div>
-                    
-                    <div class="language-selector">
-                        <i class="fas fa-language"></i>
-                        <div class="language-buttons">
-                            <button class="lang-btn active" data-lang="fr" onclick="changeLang('fr')">🇫🇷 FR</button>
-                            <button class="lang-btn" data-lang="en" onclick="changeLang('en')">🇬🇧 EN</button>
+                        <div class="language-selector">
+                            <i class="fas fa-language"></i>
+                            <div class="language-buttons">
+                                <button class="lang-btn active" data-lang="fr" onclick="changeLang('fr')">🇫🇷 FR</button>
+                                <button class="lang-btn" data-lang="en" onclick="changeLang('en')">🇬🇧 EN</button>
+                            </div>
                         </div>
                     </div>
                 </div>
             </div>
         </div>
-        
-        <!-- Navigation existante peut rester ou être retirée selon vos préférences -->
     </div>
 </header>
+
+<style>
+/* Styles pour la section profil réorganisée */
+.profile-section {
+    display: flex;
+    align-items: center;
+    gap: 0;
+}
+
+.profile-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    position: relative;
+}
+
+/* Email affiché en dessous */
+.user-email-display {
+    color: #666;
+    font-size: 0.75rem;
+    font-weight: 500;
+    margin-bottom: 2px;
+    white-space: nowrap;
+    max-width: 120px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    text-align: center;
+}
+
+/* Bouton profil centré */
+.profile-button {
+    position: relative;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Avatar du profil */
+.profile-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-weight: 700;
+    font-size: 1rem;
+    border: 2px solid #e0e0e0;
+    transition: all 0.3s ease;
+}
+
+.profile-button:hover .profile-avatar {
+    border-color: #667eea;
+    transform: scale(1.05);
+}
+
+/* Menu déroulant */
+.profile-dropdown {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    width: 280px;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-10px);
+    transition: all 0.3s ease;
+    z-index: 1000;
+    margin-top: 10px;
+}
+
+.profile-button:hover .profile-dropdown {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+}
+
+/* Styles pour le bouton Carnet Médical (inchangés) */
+.carnet-button {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 16px;
+    background: linear-gradient(135deg, #4caf50 0%, #66bb6a 100%);
+    color: white;
+    text-decoration: none;
+    border-radius: 25px;
+    font-weight: 600;
+    font-size: 0.9rem;
+    transition: all 0.3s ease;
+    box-shadow: 0 2px 8px rgba(76, 175, 80, 0.3);
+    margin-right: 20px;
+}
+
+.carnet-button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 15px rgba(76, 175, 80, 0.4);
+    background: linear-gradient(135deg, #43a047 0%, #5cb860 100%);
+    color: white;
+    text-decoration: none;
+}
+
+.carnet-button i {
+    font-size: 1.1rem;
+}
+
+.carnet-text {
+    white-space: nowrap;
+}
+
+/* Style responsive */
+@media (max-width: 768px) {
+    .carnet-text {
+        display: none;
+    }
+    
+    .carnet-button {
+        padding: 10px 12px;
+        margin-right: 15px;
+    }
+    
+    .carnet-button i {
+        font-size: 1.2rem;
+    }
+    
+    .user-email-display {
+        font-size: 0.7rem;
+        max-width: 80px;
+    }
+    
+    .profile-avatar {
+        width: 35px;
+        height: 35px;
+        font-size: 0.9rem;
+    }
+}
+
+/* Animation de notification pour le carnet */
+.carnet-button.has-update {
+    position: relative;
+    animation: pulse 2s infinite;
+}
+
+.carnet-button.has-update::after {
+    content: '';
+    position: absolute;
+    top: -2px;
+    right: -2px;
+    width: 8px;
+    height: 8px;
+    background: #ff6b6b;
+    border-radius: 50%;
+    animation: blink 1.5s infinite;
+}
+
+@keyframes pulse {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+    100% { transform: scale(1); }
+}
+
+@keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0; }
+}
+
+/* Le reste du CSS pour le dropdown reste inchangé */
+.dropdown-header {
+    padding: 20px;
+    border-bottom: 1px solid #f0f0f0;
+    text-align: center;
+}
+
+.avatar-placeholder {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    margin: 0 auto 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-weight: 700;
+    font-size: 1.5rem;
+}
+
+.dropdown-header h3 {
+    margin: 0 0 5px 0;
+    font-size: 1.1rem;
+    color: #333;
+}
+
+.dropdown-header p {
+    margin: 0;
+    color: #666;
+    font-size: 0.9rem;
+}
+
+.dropdown-menu {
+    padding: 10px 0;
+}
+
+.dropdown-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 20px;
+    color: #333;
+    text-decoration: none;
+    transition: all 0.3s ease;
+    border-left: 3px solid transparent;
+}
+
+.dropdown-item:hover {
+    background: #f8f9fa;
+    border-left-color: #667eea;
+    color: #667eea;
+}
+
+.dropdown-item i {
+    width: 20px;
+    text-align: center;
+    color: #666;
+}
+
+.dropdown-item:hover i {
+    color: #667eea;
+}
+
+.logout-btn {
+    border-top: 1px solid #f0f0f0;
+    margin-top: 10px;
+    color: #dc3545;
+}
+
+.logout-btn:hover {
+    color: #dc3545;
+    border-left-color: #dc3545;
+}
+
+.language-selector {
+    padding: 15px 20px;
+    border-top: 1px solid #f0f0f0;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.language-selector i {
+    color: #666;
+}
+
+.language-buttons {
+    display: flex;
+    gap: 8px;
+}
+
+.lang-btn {
+    padding: 4px 8px;
+    border: 1px solid #ddd;
+    background: white;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 0.8rem;
+    transition: all 0.3s ease;
+}
+
+.lang-btn.active,
+.lang-btn:hover {
+    background: #667eea;
+    color: white;
+    border-color: #667eea;
+}
+</style>
+
+<script>
+// Script pour gérer les mises à jour du carnet
+document.addEventListener('DOMContentLoaded', function() {
+    const carnetButton = document.getElementById('carnetButton');
+    
+    // Vérifier si le carnet a des mises à jour
+    function checkCarnetUpdates() {
+        // Vous pouvez implémenter une logique pour vérifier les nouvelles entrées
+        // Par exemple, vérifier le localStorage ou faire un appel API
+        const hasUpdates = localStorage.getItem('carnet_has_updates') === 'true';
+        
+        if (hasUpdates) {
+            carnetButton.classList.add('has-update');
+        }
+    }
+    
+    // Réinitialiser l'indicateur de mise à jour après clic
+    carnetButton.addEventListener('click', function() {
+        carnetButton.classList.remove('has-update');
+        localStorage.setItem('carnet_has_updates', 'false');
+    });
+    
+    // Vérifier les mises à jour au chargement
+    checkCarnetUpdates();
+    
+    // Écouter les événements de mise à jour du carnet (depuis le chat par exemple)
+    window.addEventListener('carnetUpdated', function() {
+        carnetButton.classList.add('has-update');
+        localStorage.setItem('carnet_has_updates', 'true');
+    });
+});
+
+// Fonction pour déclencher une mise à jour (à appeler depuis le chat)
+function notifyCarnetUpdate() {
+    window.dispatchEvent(new Event('carnetUpdated'));
+}
+</script>
 
 <script>
 // Script pour gérer le profile dropdown
@@ -457,7 +787,7 @@ changeLang(savedLang);
                 <i class="fas fa-info-circle"></i>
                 
                 <p style="background:#f8f5ff; padding:15px; border-radius:12px; border-left:4px solid #9c27b0; font-size:0.95rem; color:#444;">
-    <strong>MediCare AI</strong> est une plateforme intelligente de santé conçue pour vous accompagner au quotidien : prise de rendez-vous simplifiée, suivi personnalisé, réponses instantanées 24/7.<br><br>
+    <strong>MediCare AI</strong> est une plateforme intelligente de santé conçue pour vous accompagner au quotidien : prise de rendez-vous simplifiée, suivi personnalisé, réponses instantanées 24h24 et 7j/7.<br><br>
     
 </p>
             </div>
@@ -507,16 +837,15 @@ changeLang(savedLang);
                         </form>
                         <div class="quick-actions">
                             <button class="quick-btn" data-message="J'ai de la fièvre">
-                                🌡️ Fièvre
+                                🌡️ Fièvre ou covid
                             </button>
                             <button class="quick-btn" data-message="Douleur thoracique">
-                                💔 Douleur thoracique
+                                💔 Douleur cardiaque
                             </button>
                             <button class="quick-btn" data-message="Mal de tête">
-                                🤕 Mal de tête
-                            </button>
+                                🤕 Mal de tête ou palu                            </button>
                             <button class="quick-btn" data-message="Toux et fatigue">
-                                😷 Toux
+                                😷 Toux ou rhume
                             </button>
                         </div>
                     </div>

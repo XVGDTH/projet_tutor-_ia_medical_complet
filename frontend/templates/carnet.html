@@ -1,0 +1,901 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Carnet Médical | MediCare AI</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 0;
+        }
+
+        /* Header Moderne */
+        .modern-header {
+            background: white;
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .logo-section {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-icon {
+            width: 45px;
+            height: 45px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.5rem;
+        }
+
+        .logo-text {
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 8px 15px;
+            background: #f8f9fa;
+            border-radius: 25px;
+        }
+
+        .user-email {
+            font-size: 0.9rem;
+            color: #666;
+            font-weight: 500;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+            font-size: 1.1rem;
+        }
+
+        /* Container Principal */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 30px 20px;
+        }
+
+        /* En-tête de Page */
+        .page-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .btn-back {
+            background: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 15px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1rem;
+            color: #667eea;
+            font-weight: 600;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .page-title {
+            color: white;
+            font-size: 2.5rem;
+            font-weight: 700;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.2);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .page-title i {
+            background: white;
+            color: #667eea;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+        }
+
+        .btn-download {
+            background: linear-gradient(135deg, #4caf50 0%, #66bb6a 100%);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 15px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            box-shadow: 0 4px 15px rgba(76, 175, 80, 0.3);
+        }
+
+        .btn-refresh {
+            background: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 15px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1rem;
+            color: #667eea;
+            font-weight: 600;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        /* Conteneur du Carnet */
+        .carnet-container {
+            background: white;
+            border-radius: 25px;
+            padding: 40px;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.2);
+            margin-bottom: 30px;
+        }
+
+        /* Section Informations Patient */
+        .patient-info-section {
+            background: linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 30px;
+            border-left: 6px solid #667eea;
+        }
+
+        .patient-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        .patient-name {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #333;
+        }
+
+        .patient-id {
+            background: #667eea;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .patient-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .detail-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 15px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .detail-item i {
+            color: #667eea;
+            font-size: 1.3rem;
+            width: 30px;
+        }
+
+        .detail-label {
+            font-weight: 600;
+            color: #555;
+            margin-bottom: 4px;
+        }
+
+        .detail-value {
+            color: #333;
+            font-weight: 500;
+        }
+
+        /* Statistiques Médicales */
+        .stats-section {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            border-top: 4px solid #667eea;
+        }
+
+        .stat-icon {
+            font-size: 2.5rem;
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            color: #666;
+            font-weight: 500;
+        }
+
+        /* Sections du Carnet */
+        .carnet-section {
+            margin-bottom: 40px;
+        }
+
+        .section-title {
+            color: #667eea;
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #667eea;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* Rendez-vous */
+        .appointment-card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            border-left: 4px solid #667eea;
+        }
+
+        .appointment-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .appointment-date {
+            font-weight: 700;
+            color: #333;
+            font-size: 1.1rem;
+        }
+
+        .appointment-status {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .status-confirmed {
+            background: #e8f5e8;
+            color: #4caf50;
+        }
+
+        .status-pending {
+            background: #fff3e0;
+            color: #ff9800;
+        }
+
+        .appointment-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 10px;
+        }
+
+        .appointment-detail {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #555;
+        }
+
+        .appointment-detail i {
+            color: #667eea;
+            width: 16px;
+        }
+
+        /* Diagnostics IA */
+        .diagnostic-card {
+            background: linear-gradient(135deg, #e3f2fd 0%, #f3e5f5 100%);
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+            border-left: 4px solid #9c27b0;
+        }
+
+        .diagnostic-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .diagnostic-title {
+            font-weight: 700;
+            color: #333;
+            font-size: 1.2rem;
+        }
+
+        .confidence-badge {
+            background: #9c27b0;
+            color: white;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .diagnostic-details {
+            display: grid;
+            gap: 12px;
+        }
+
+        .diagnostic-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px;
+            background: rgba(255,255,255,0.5);
+            border-radius: 8px;
+        }
+
+        .diagnostic-label {
+            font-weight: 600;
+            color: #555;
+        }
+
+        .diagnostic-value {
+            color: #333;
+            font-weight: 500;
+        }
+
+        .urgency-high {
+            color: #f44336;
+            font-weight: 700;
+        }
+
+        .urgency-medium {
+            color: #ff9800;
+            font-weight: 700;
+        }
+
+        .urgency-low {
+            color: #4caf50;
+            font-weight: 700;
+        }
+
+        /* Aucune donnée */
+        .no-data {
+            text-align: center;
+            padding: 60px 20px;
+            color: #999;
+        }
+
+        .no-data i {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            color: #ddd;
+        }
+
+        .no-data p {
+            font-size: 1.2rem;
+            font-weight: 500;
+        }
+
+        /* Loading */
+        .loading {
+            text-align: center;
+            padding: 60px;
+            color: #667eea;
+        }
+
+        .loading i {
+            font-size: 3rem;
+            margin-bottom: 20px;
+        }
+
+        .loading p {
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .page-title {
+                font-size: 1.8rem;
+            }
+
+            .page-title i {
+                width: 50px;
+                height: 50px;
+                font-size: 1.5rem;
+            }
+
+            .action-buttons {
+                flex-direction: column;
+            }
+
+            .carnet-container {
+                padding: 25px;
+            }
+
+            .patient-header {
+                flex-direction: column;
+                gap: 15px;
+                text-align: center;
+            }
+
+            .user-email {
+                display: none;
+            }
+        }
+
+        /* Styles pour l'impression/PDF */
+        @media print {
+            body {
+                background: white !important;
+            }
+            
+            .modern-header, .btn-back, .action-buttons {
+                display: none !important;
+            }
+            
+            .carnet-container {
+                box-shadow: none !important;
+                padding: 0 !important;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header Moderne -->
+    <header class="modern-header">
+        <div class="logo-section">
+            <div class="logo-icon">
+                <i class="fas fa-heartbeat"></i>
+            </div>
+            <h1 class="logo-text">MediCare AI</h1>
+        </div>
+
+        <div class="user-profile">
+            <span class="user-email" id="headerUserEmail">{{ user.email if user else '' }}</span>
+            <div class="user-avatar" id="headerUserAvatar">
+                {{ user.fullname[0].upper() if user and user.fullname else 'U' }}
+            </div>
+        </div>
+    </header>
+
+    <!-- Container Principal -->
+    <div class="container">
+        <div class="page-header">
+            <button class="btn-back" onclick="window.location.href='/chat'">
+                <i class="fas fa-arrow-left"></i>
+                Retour au chat
+            </button>
+            <h1 class="page-title">
+                <i class="fas fa-file-medical"></i>
+                Mon Carnet Médical
+            </h1>
+            <div class="action-buttons">
+                <button class="btn-refresh" onclick="loadMedicalRecord()">
+                    <i class="fas fa-sync-alt"></i>
+                    Actualiser
+                </button>
+                <button class="btn-download" onclick="downloadMedicalRecord()">
+                    <i class="fas fa-download"></i>
+                    Télécharger PDF
+                </button>
+            </div>
+        </div>
+        
+        <div class="carnet-container" id="medicalRecordContent">
+            <div class="loading">
+                <i class="fas fa-spinner"></i>
+                <p>Chargement de votre carnet médical...</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            loadMedicalRecord();
+            
+            // Afficher une notification si on vient de finir une conversation
+            const urlParams = new URLSearchParams(window.location.search);
+            if (urlParams.get('fromChat') === 'true') {
+                showSnackbar('🎉 Votre carnet médical a été mis à jour !', 'success');
+            }
+        });
+
+        async function loadMedicalRecord() {
+            try {
+                const response = await fetch('/api/medical-record', {
+                    credentials: 'include'
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    displayMedicalRecord(data.record);
+                } else {
+                    showError('Erreur de chargement du carnet médical');
+                }
+            } catch (error) {
+                console.error('Erreur:', error);
+                showError('Erreur de connexion au serveur');
+            }
+        }
+
+        function displayMedicalRecord(record) {
+            const container = document.getElementById('medicalRecordContent');
+            
+            if (!record || (!record.appointments.length && !record.diagnostics.length)) {
+                container.innerHTML = `
+                    <div class="no-data">
+                        <i class="fas fa-file-medical-alt"></i>
+                        <p>Aucune donnée médicale disponible</p>
+                        <p style="font-size: 1rem; margin-top: 10px;">
+                            Complétez votre profil et utilisez le chatbot pour générer votre carnet médical.
+                        </p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = `
+                <!-- Informations Patient -->
+                <div class="patient-info-section">
+                    <div class="patient-header">
+                        <h2 class="patient-name">${record.patientInfo.fullname}</h2>
+                        <span class="patient-id">ID: ${record.patientInfo.medicalId}</span>
+                    </div>
+                    <div class="patient-details">
+                        <div class="detail-item">
+                            <i class="fas fa-envelope"></i>
+                            <div>
+                                <div class="detail-label">Email</div>
+                                <div class="detail-value">${record.patientInfo.email}</div>
+                            </div>
+                        </div>
+                        <div class="detail-item">
+                            <i class="fas fa-phone"></i>
+                            <div>
+                                <div class="detail-label">Téléphone</div>
+                                <div class="detail-value">${record.patientInfo.phone || 'Non renseigné'}</div>
+                            </div>
+                        </div>
+                        <div class="detail-item">
+                            <i class="fas fa-calendar"></i>
+                            <div>
+                                <div class="detail-label">Membre depuis</div>
+                                <div class="detail-value">${formatDate(record.patientInfo.createdAt)}</div>
+                            </div>
+                        </div>
+                        <div class="detail-item">
+                            <i class="fas fa-stethoscope"></i>
+                            <div>
+                                <div class="detail-label">Dernière activité</div>
+                                <div class="detail-value">${formatDate(record.patientInfo.lastActivity)}</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Statistiques -->
+                <div class="stats-section">
+                    <div class="stat-card">
+                        <i class="fas fa-calendar-check stat-icon"></i>
+                        <div class="stat-number">${record.stats.totalAppointments}</div>
+                        <div class="stat-label">Rendez-vous</div>
+                    </div>
+                    <div class="stat-card">
+                        <i class="fas fa-diagnoses stat-icon"></i>
+                        <div class="stat-number">${record.stats.totalDiagnostics}</div>
+                        <div class="stat-label">Diagnostics</div>
+                    </div>
+                    <div class="stat-card">
+                        <i class="fas fa-comments stat-icon"></i>
+                        <div class="stat-number">${record.stats.totalConversations}</div>
+                        <div class="stat-label">Conversations</div>
+                    </div>
+                    <div class="stat-card">
+                        <i class="fas fa-clock stat-icon"></i>
+                        <div class="stat-number">${record.stats.daysActive}</div>
+                        <div class="stat-label">Jours actifs</div>
+                    </div>
+                </div>
+
+                <!-- Rendez-vous -->
+                <div class="carnet-section">
+                    <h3 class="section-title">
+                        <i class="fas fa-calendar-alt"></i>
+                        Historique des Rendez-vous
+                    </h3>
+                    ${record.appointments.length ? record.appointments.map(appt => `
+                        <div class="appointment-card">
+                            <div class="appointment-header">
+                                <div class="appointment-date">${formatDate(appt.date)} à ${appt.time}</div>
+                                <span class="appointment-status status-${appt.status === 'analysé_par_IA' ? 'confirmed' : 'pending'}">
+                                    ${appt.status === 'analysé_par_IA' ? '✓ Confirmé' : '⏳ En attente'}
+                                </span>
+                            </div>
+                            <div class="appointment-details">
+                                <div class="appointment-detail">
+                                    <i class="fas fa-hospital"></i>
+                                    <span><strong>Hôpital:</strong> ${appt.hospital}</span>
+                                </div>
+                                <div class="appointment-detail">
+                                    <i class="fas fa-user-md"></i>
+                                    <span><strong>Médecin:</strong> ${appt.doctor}</span>
+                                </div>
+                                <div class="appointment-detail">
+                                    <i class="fas fa-notes-medical"></i>
+                                    <span><strong>Motif:</strong> ${appt.disease_type}</span>
+                                </div>
+                                ${appt.message ? `
+                                <div class="appointment-detail">
+                                    <i class="fas fa-comment"></i>
+                                    <span><strong>Symptômes:</strong> ${appt.message}</span>
+                                </div>
+                                ` : ''}
+                            </div>
+                            ${appt.ai_reviewed ? `
+                            <div style="margin-top: 15px; padding: 15px; background: #f8f9fa; border-radius: 8px;">
+                                <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px;">
+                                    <i class="fas fa-robot" style="color: #9c27b0;"></i>
+                                    <strong>Avis du Médecin Virtuel</strong>
+                                    <span class="urgency-${appt.ai_severity?.toLowerCase() || 'medium'}">
+                                        ${appt.ai_severity || 'Modéré'}
+                                    </span>
+                                </div>
+                                <div><strong>Diagnostic:</strong> ${appt.ai_diagnosis || 'Non spécifié'}</div>
+                                ${appt.ai_comment ? `<div style="margin-top: 8px; font-style: italic;">${appt.ai_comment}</div>` : ''}
+                            </div>
+                            ` : ''}
+                        </div>
+                    `).join('') : `
+                        <div class="no-data">
+                            <i class="fas fa-calendar-times"></i>
+                            <p>Aucun rendez-vous enregistré</p>
+                        </div>
+                    `}
+                </div>
+
+                <!-- Diagnostics IA -->
+                <div class="carnet-section">
+                    <h3 class="section-title">
+                        <i class="fas fa-robot"></i>
+                        Diagnostics et Analyses IA
+                    </h3>
+                    ${record.diagnostics.length ? record.diagnostics.map(diag => `
+                        <div class="diagnostic-card">
+                            <div class="diagnostic-header">
+                                <div class="diagnostic-title">${diag.condition || 'Analyse médicale'}</div>
+                                <span class="confidence-badge">Confiance: ${diag.confidence}%</span>
+                            </div>
+                            <div class="diagnostic-details">
+                                <div class="diagnostic-item">
+                                    <span class="diagnostic-label">Niveau d'urgence:</span>
+                                    <span class="diagnostic-value urgency-${diag.urgency_level?.toLowerCase() || 'medium'}">
+                                        ${diag.urgency_level || 'Modéré'}
+                                    </span>
+                                </div>
+                                <div class="diagnostic-item">
+                                    <span class="diagnostic-label">Score de risque:</span>
+                                    <span class="diagnostic-value">${diag.risk_score || 'N/A'}/10</span>
+                                </div>
+                                <div class="diagnostic-item">
+                                    <span class="diagnostic-label">Maladies probables:</span>
+                                    <span class="diagnostic-value">${diag.top_conditions ? diag.top_conditions.join(', ') : 'Non spécifié'}</span>
+                                </div>
+                                <div class="diagnostic-item">
+                                    <span class="diagnostic-label">Recommandations:</span>
+                                    <span class="diagnostic-value">${diag.recommendations || 'Consulter un médecin'}</span>
+                                </div>
+                                <div class="diagnostic-item">
+                                    <span class="diagnostic-label">Date d'analyse:</span>
+                                    <span class="diagnostic-value">${formatDate(diag.analysis_date)}</span>
+                                </div>
+                            </div>
+                        </div>
+                    `).join('') : `
+                        <div class="no-data">
+                            <i class="fas fa-robot"></i>
+                            <p>Aucun diagnostic IA disponible</p>
+                        </div>
+                    `}
+                </div>
+
+                <!-- Pied de page du carnet -->
+                <div style="text-align: center; margin-top: 40px; padding: 20px; border-top: 2px solid #eee; color: #666;">
+                    <p><strong>MediCare AI Carnet Médical Numérique</strong></p>
+                    <p>Généré le ${new Date().toLocaleDateString('fr-FR')} à ${new Date().toLocaleTimeString('fr-FR')}</p>
+                    <p style="font-size: 0.9rem; margin-top: 10px;">
+                        Ce document est confidentiel et destiné à un usage médical personnel.
+                    </p>
+                </div>
+            `;
+        }
+
+        function downloadMedicalRecord() {
+            const element = document.getElementById('medicalRecordContent');
+            const options = {
+                margin: 1,
+                filename: `carnet-medical-${new Date().toISOString().split('T')[0]}.pdf`,
+                image: { type: 'jpeg', quality: 0.98 },
+                html2canvas: { scale: 2 },
+                jsPDF: { unit: 'cm', format: 'a4', orientation: 'portrait' }
+            };
+
+            // Afficher un message de génération
+            showSnackbar('📄 Génération du PDF en cours...', 'info');
+
+            html2pdf().set(options).from(element).save().then(() => {
+                showSnackbar('✅ PDF téléchargé avec succès !', 'success');
+            });
+        }
+
+        function formatDate(dateString) {
+            if (!dateString) return 'Non spécifié';
+            const date = new Date(dateString);
+            return date.toLocaleDateString('fr-FR', {
+                weekday: 'long',
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric'
+            });
+        }
+
+        function showSnackbar(message, type = 'info') {
+            // Créer ou réutiliser le snackbar
+            let snackbar = document.getElementById('snackbar');
+            if (!snackbar) {
+                snackbar = document.createElement('div');
+                snackbar.id = 'snackbar';
+                snackbar.style.cssText = `
+                    position: fixed;
+                    bottom: 20px;
+                    left: 50%;
+                    transform: translateX(-50%);
+                    background: #333;
+                    color: white;
+                    padding: 16px 24px;
+                    border-radius: 8px;
+                    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+                    z-index: 10000;
+                    display: flex;
+                    align-items: center;
+                    gap: 10px;
+                    font-size: 14px;
+                    max-width: 90%;
+                    text-align: center;
+                `;
+                document.body.appendChild(snackbar);
+            }
+
+            // Style selon le type
+            if (type === 'success') {
+                snackbar.style.background = '#4caf50';
+            } else if (type === 'error') {
+                snackbar.style.background = '#f44336';
+            } else if (type === 'warning') {
+                snackbar.style.background = '#ff9800';
+            } else {
+                snackbar.style.background = '#2196f3';
+            }
+
+            snackbar.innerHTML = `
+                <i class="fas fa-${type === 'success' ? 'check-circle' : type === 'error' ? 'exclamation-circle' : type === 'warning' ? 'exclamation-triangle' : 'info-circle'}"></i>
+                <span>${message}</span>
+            `;
+
+            // Afficher
+            snackbar.style.display = 'flex';
+            
+            // Cacher après 5 secondes
+            setTimeout(() => {
+                snackbar.style.display = 'none';
+            }, 5000);
+        }
+
+        function showError(message) {
+            const container = document.getElementById('medicalRecordContent');
+            container.innerHTML = `
+                <div class="no-data">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <p>${message}</p>
+                    <button class="btn-refresh" onclick="loadMedicalRecord()" style="margin-top: 20px;">
+                        <i class="fas fa-sync-alt"></i>
+                        Réessayer
+                    </button>
+                </div>
+            `;
+        }
+
+        // Gestion des notifications de mise à jour du carnet
+function checkForCarnetUpdates() {
+    // Vérifier si on vient d'une conversation
+    const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.get('fromChat') === 'true') {
+        showSnackbar('🎉 Votre carnet médical a été mis à jour avec votre dernière consultation !', 'success');
+        
+        // Nettoyer l'URL
+        window.history.replaceState({}, document.title, '/carnet');
+    }
+    
+    // Vérifier les mises à jour périodiques
+    setInterval(() => {
+        loadMedicalRecord();
+    }, 30000); // Actualiser toutes les 30 secondes
+}
+
+// Appeler au chargement
+document.addEventListener('DOMContentLoaded', function() {
+    checkForCarnetUpdates();
+});
+    </script>
+</body>
+</html>
